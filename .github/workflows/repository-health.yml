@@ -41,4 +41,4 @@ jobs:
           grep -q 'x86_64' README.md
 
       - name: Validate YAML syntax
-        run: ruby -e 'require "yaml"; Dir[".github/**/*.yml", ".github/**/*.yaml"].each { |f| YAML.load_file(f); puts "OK #{f}" }'
+        run: ruby -e 'require "yaml"; Dir[".github/**/*.yml", ".github/**/*.yaml"].each { |f| YAML.load_file(f); puts "OK " + f }'
