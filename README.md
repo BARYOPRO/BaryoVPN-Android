@@ -5,7 +5,7 @@
 
   **A clear, privacy-minded Android VPN experience.**
 
-  Organized profiles · Live connection insight · Four native ABIs · Signed releases
+  Organized profiles · Live connection insight · Five native release variants · Signed releases
 
   <p>
     <a href="https://github.com/BARYOPRO/BaryoVPN-Android/releases/latest"><img src="https://img.shields.io/github/v/release/BARYOPRO/BaryoVPN-Android?display_name=tag&style=for-the-badge&logo=android&logoColor=white&label=Latest%20release&color=2563EB" alt="Latest release" /></a>
@@ -22,7 +22,7 @@
 </div>
 
 > [!IMPORTANT]
-> This is the official **APK distribution hub** for BaryoVPN Android. The application source code, signing keys, private configuration, subscription URLs and server credentials are intentionally kept outside this public repository.
+> This is the official **APK distribution hub** for BaryoVPN Android. The safe application source is included in this public repository. Signing keys, private configuration, subscription URLs and server credentials are intentionally excluded.
 
 ## Download and install
 
@@ -80,13 +80,20 @@ No VPN application can guarantee privacy in every network, device or application
 - Android 7.0 or newer — minimum API 24
 - Signed release APKs for `arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64`
 - Android's standard VPN permission and installation flows
+- Universal APK plus separate `arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64` APK variants
 - Some manufacturers require battery-optimization exemptions for reliable background operation
 
 ## Release quality
 
 Release assets are published with a monotonically increasing Android `versionCode`, a unique Git tag and SHA-256 checksums. The release process validates APK integrity, package metadata, signing status and native ABI contents before publication.
 
-The current public release is [BaryoVPN 2.43.41 · Build 428](https://github.com/BARYOPRO/BaryoVPN-Android/releases/tag/v2.43.41), with a signed `arm64-v8a` APK and SHA-256 checksum. Smart Pause temporarily sleeps the active VPN runtime and resumes it automatically after the selected duration.
+The current public release is [BaryoVPN 2.43.41 · Build 428](https://github.com/BARYOPRO/BaryoVPN-Android/releases/tag/v2.43.41), with a signed `arm64-v8a` APK and SHA-256 checksum; additional ABI variants are published as separate release assets when validated. Smart Pause temporarily sleeps the active VPN runtime and resumes it automatically after the selected duration.
+
+## Public source and reproducible builds
+
+This repository contains the safe application source, native Kotlin module, Android project configuration, tests and documentation needed to inspect and reproduce the app. It intentionally excludes the official signing keystore, `local.properties`, environment files, credentials, APK outputs and generated build directories. The bundled native engine is published only when required for a reproducible Android build; verify its checksum against the release metadata.
+
+Before publishing or distributing a build, use a private signing keystore and never commit it to GitHub. Release APKs in the Releases section are signed artifacts; the source tree itself does not contain the private signing material.
 
 ## Help, bugs and ideas
 
@@ -106,5 +113,5 @@ This public distribution repository is **All rights reserved**. See [LICENSE](LI
   <br />
   <strong>BaryoVPN</strong> · clear status · organized profiles · ready to connect
   <br />
-  <sub>Official Android APK distribution · private source and signing material</sub>
+  <sub>Official Android APK distribution · safe source and signed releases</sub>
 </div>

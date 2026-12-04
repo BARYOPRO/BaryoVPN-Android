@@ -1,0 +1,351 @@
+diff --git a/infra/conf/shadowsocks.go b/infra/conf/shadowsocks.go
+index 13862dd..c65185f 100644
+--- a/infra/conf/shadowsocks.go
++++ b/infra/conf/shadowsocks.go
+@@ -178,12 +178,34 @@ func buildShadowsocks2022(v *ShadowsocksServerConfig) (proto.Message, error) {
+ }
+ 
+ type ShadowsocksServerTarget struct {
+-	Address  *Address `json:"address"`
+-	Port     uint16   `json:"port"`
+-	Level    byte     `json:"level"`
+-	Email    string   `json:"email"`
+-	Cipher   string   `json:"method"`
+-	Password string   `json:"password"`
++	Address   *Address `json:"address"`
++	Port      uint16   `json:"port"`
++	Level     byte     `json:"level"`
++	Email     string   `json:"email"`
++	Cipher    string   `json:"method"`
++	Password  string   `json:"password"`
++	TCPPrefix string   `json:"tcpPrefix"`
++	UDPPrefix string   `json:"udpPrefix"`
++}
++
++// outlinePrefixBytes maps Outline's YAML string (Unicode code points U+0000..U+00FF)
++// back to the exact prefix bytes used at the start of the Shadowsocks salt.
++func outlinePrefixBytes(value string) ([]byte, error) {
++	if value == "" {
++		return nil, nil
++	}
++	runes := []rune(value)
++	if len(runes) > 16 {
++		return nil, errors.New("Outline prefix must not exceed 16 bytes")
++	}
++	prefix := make([]byte, len(runes))
++	for i, r := range runes {
++		if r > 255 {
++			return nil, errors.New("Outline prefix contains a character outside U+0000..U+00FF")
++		}
++		prefix[i] = byte(r)
++	}
++	return prefix, nil
+ }
+ 
+ type ShadowsocksClientConfig struct {
+@@ -242,6 +264,16 @@ func (v *ShadowsocksClientConfig) Build() (proto.Message, error) {
+ 	if account.CipherType == shadowsocks.CipherType_UNKNOWN {
+ 		return nil, errors.New("unknown cipher method: ", server.Cipher)
+ 	}
++	tcpPrefix, err := outlinePrefixBytes(server.TCPPrefix)
++	if err != nil {
++		return nil, err
++	}
++	udpPrefix, err := outlinePrefixBytes(server.UDPPrefix)
++	if err != nil {
++		return nil, err
++	}
++	account.TcpPrefix = tcpPrefix
++	account.UdpPrefix = udpPrefix
+ 	ss := &protocol.ServerEndpoint{
+ 		Address: server.Address.Build(),
+ 		Port:    uint32(server.Port),
+diff --git a/infra/conf/shadowsocks_test.go b/infra/conf/shadowsocks_test.go
+index a4ca671..0fe817a 100644
+--- a/infra/conf/shadowsocks_test.go
++++ b/infra/conf/shadowsocks_test.go
+@@ -1,6 +1,7 @@
+ package conf_test
+ 
+ import (
++	"bytes"
+ 	"testing"
+ 
+ 	"github.com/xtls/xray-core/common/net"
+@@ -10,6 +11,46 @@ import (
+ 	"github.com/xtls/xray-core/proxy/shadowsocks"
+ )
+ 
++func TestOutlinePrefixClientConfig(t *testing.T) {
++	config, err := (&ShadowsocksClientConfig{Servers: []*ShadowsocksServerTarget{{
++		Address:   &Address{Address: net.DomainAddress("outline.example.net")},
++		Port:      443,
++		Cipher:    "chacha20-ietf-poly1305",
++		Password:  "secret",
++		TCPPrefix: "POST ",
++		UDPPrefix: string([]rune{0x05, 0x00dc, 0x5f, 0x00e0, 0x01, 0x20}),
++	}}}).Build()
++	if err != nil {
++		t.Fatal(err)
++	}
++	client := config.(*shadowsocks.ClientConfig)
++	account, err := client.Server.User.Account.GetInstance()
++	if err != nil {
++		t.Fatal(err)
++	}
++	ssAccount := account.(*shadowsocks.Account)
++	if !bytes.Equal(ssAccount.TcpPrefix, []byte("POST ")) {
++		t.Fatalf("TCP prefix = %v", ssAccount.TcpPrefix)
++	}
++	wantUDP := []byte{0x05, 0xdc, 0x5f, 0xe0, 0x01, 0x20}
++	if !bytes.Equal(ssAccount.UdpPrefix, wantUDP) {
++		t.Fatalf("UDP prefix = %v, want %v", ssAccount.UdpPrefix, wantUDP)
++	}
++}
++
++func TestOutlinePrefixConfigRejectsNonByteCharacters(t *testing.T) {
++	_, err := (&ShadowsocksClientConfig{Servers: []*ShadowsocksServerTarget{{
++		Address:   &Address{Address: net.DomainAddress("outline.example.net")},
++		Port:      443,
++		Cipher:    "chacha20-ietf-poly1305",
++		Password:  "secret",
++		TCPPrefix: "POST €",
++	}}}).Build()
++	if err == nil {
++		t.Fatal("expected a prefix outside U+0000..U+00FF to be rejected")
++	}
++}
++
+ func TestShadowsocksServerConfigParsing(t *testing.T) {
+ 	creator := func() Buildable {
+ 		return new(ShadowsocksServerConfig)
+diff --git a/proxy/shadowsocks/config.go b/proxy/shadowsocks/config.go
+index 2a178a8..4420ac4 100644
+--- a/proxy/shadowsocks/config.go
++++ b/proxy/shadowsocks/config.go
+@@ -24,6 +24,8 @@ type MemoryAccount struct {
+ 	CipherType CipherType
+ 	Key        []byte
+ 	Password   string
++	TCPPrefix  []byte
++	UDPPrefix  []byte
+ }
+ 
+ var ErrIVNotUnique = errors.New("IV is not unique")
+@@ -31,7 +33,7 @@ var ErrIVNotUnique = errors.New("IV is not unique")
+ // Equals implements protocol.Account.Equals().
+ func (a *MemoryAccount) Equals(another protocol.Account) bool {
+ 	if account, ok := another.(*MemoryAccount); ok {
+-		return bytes.Equal(a.Key, account.Key)
++		return bytes.Equal(a.Key, account.Key) && bytes.Equal(a.TCPPrefix, account.TCPPrefix) && bytes.Equal(a.UDPPrefix, account.UDPPrefix)
+ 	}
+ 	return false
+ }
+@@ -40,6 +42,8 @@ func (a *MemoryAccount) ToProto() proto.Message {
+ 	return &Account{
+ 		CipherType: a.CipherType,
+ 		Password:   a.Password,
++		TcpPrefix:  append([]byte(nil), a.TCPPrefix...),
++		UdpPrefix:  append([]byte(nil), a.UDPPrefix...),
+ 	}
+ }
+ 
+@@ -96,11 +100,20 @@ func (a *Account) AsAccount() (protocol.Account, error) {
+ 	if err != nil {
+ 		return nil, errors.New("failed to get cipher").Base(err)
+ 	}
++	maxPrefixBytes := int(Cipher.IVSize()) - 8 // Preserve at least 64 bits of random salt.
++	if maxPrefixBytes > 16 {
++		maxPrefixBytes = 16
++	}
++	if len(a.TcpPrefix) > maxPrefixBytes || len(a.UdpPrefix) > maxPrefixBytes {
++		return nil, errors.New("Outline prefix is too long for this Shadowsocks salt; at least 8 random bytes must remain")
++	}
+ 	return &MemoryAccount{
+ 		Cipher:     Cipher,
+ 		CipherType: a.CipherType,
+ 		Key:        passwordToCipherKey([]byte(a.Password), Cipher.KeySize()),
+ 		Password:   a.Password,
++		TCPPrefix:  append([]byte(nil), a.TcpPrefix...),
++		UDPPrefix:  append([]byte(nil), a.UdpPrefix...),
+ 	}, nil
+ }
+ 
+diff --git a/proxy/shadowsocks/config.pb.go b/proxy/shadowsocks/config.pb.go
+index f4ff3dc..ec38bd9 100644
+--- a/proxy/shadowsocks/config.pb.go
++++ b/proxy/shadowsocks/config.pb.go
+@@ -1,7 +1,7 @@
+ // Code generated by protoc-gen-go. DO NOT EDIT.
+ // versions:
+-// 	protoc-gen-go v1.36.11
+-// 	protoc        v6.33.5
++// 	protoc-gen-go v1.36.12
++// 	protoc        v3.21.12
+ // source: proxy/shadowsocks/config.proto
+ 
+ package shadowsocks
+@@ -83,6 +83,8 @@ type Account struct {
+ 	Password      string                 `protobuf:"bytes,1,opt,name=password,proto3" json:"password,omitempty"`
+ 	CipherType    CipherType             `protobuf:"varint,2,opt,name=cipher_type,json=cipherType,proto3,enum=xray.proxy.shadowsocks.CipherType" json:"cipher_type,omitempty"`
+ 	IvCheck       bool                   `protobuf:"varint,3,opt,name=iv_check,json=ivCheck,proto3" json:"iv_check,omitempty"`
++	TcpPrefix     []byte                 `protobuf:"bytes,4,opt,name=tcp_prefix,json=tcpPrefix,proto3" json:"tcp_prefix,omitempty"`
++	UdpPrefix     []byte                 `protobuf:"bytes,5,opt,name=udp_prefix,json=udpPrefix,proto3" json:"udp_prefix,omitempty"`
+ 	unknownFields protoimpl.UnknownFields
+ 	sizeCache     protoimpl.SizeCache
+ }
+@@ -138,6 +140,20 @@ func (x *Account) GetIvCheck() bool {
+ 	return false
+ }
+ 
++func (x *Account) GetTcpPrefix() []byte {
++	if x != nil {
++		return x.TcpPrefix
++	}
++	return nil
++}
++
++func (x *Account) GetUdpPrefix() []byte {
++	if x != nil {
++		return x.UdpPrefix
++	}
++	return nil
++}
++
+ type ServerConfig struct {
+ 	state         protoimpl.MessageState `protogen:"open.v1"`
+ 	Users         []*protocol.User       `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
+@@ -238,12 +254,16 @@ var File_proxy_shadowsocks_config_proto protoreflect.FileDescriptor
+ 
+ const file_proxy_shadowsocks_config_proto_rawDesc = "" +
+ 	"\n" +
+-	"\x1eproxy/shadowsocks/config.proto\x12\x16xray.proxy.shadowsocks\x1a\x18common/net/network.proto\x1a\x1acommon/protocol/user.proto\x1a!common/protocol/server_spec.proto\"\x85\x01\n" +
++	"\x1eproxy/shadowsocks/config.proto\x12\x16xray.proxy.shadowsocks\x1a\x18common/net/network.proto\x1a\x1acommon/protocol/user.proto\x1a!common/protocol/server_spec.proto\"\xc3\x01\n" +
+ 	"\aAccount\x12\x1a\n" +
+ 	"\bpassword\x18\x01 \x01(\tR\bpassword\x12C\n" +
+ 	"\vcipher_type\x18\x02 \x01(\x0e2\".xray.proxy.shadowsocks.CipherTypeR\n" +
+ 	"cipherType\x12\x19\n" +
+-	"\biv_check\x18\x03 \x01(\bR\aivCheck\"t\n" +
++	"\biv_check\x18\x03 \x01(\bR\aivCheck\x12\x1d\n" +
++	"\n" +
++	"tcp_prefix\x18\x04 \x01(\fR\ttcpPrefix\x12\x1d\n" +
++	"\n" +
++	"udp_prefix\x18\x05 \x01(\fR\tudpPrefix\"t\n" +
+ 	"\fServerConfig\x120\n" +
+ 	"\x05users\x18\x01 \x03(\v2\x1a.xray.common.protocol.UserR\x05users\x122\n" +
+ 	"\anetwork\x18\x02 \x03(\x0e2\x18.xray.common.net.NetworkR\anetwork\"L\n" +
+diff --git a/proxy/shadowsocks/config.proto b/proxy/shadowsocks/config.proto
+index b6dc5f1..26d404d 100644
+--- a/proxy/shadowsocks/config.proto
++++ b/proxy/shadowsocks/config.proto
+@@ -15,6 +15,8 @@ message Account {
+   CipherType cipher_type = 2;
+ 
+   bool iv_check = 3;
++  bytes tcp_prefix = 4;
++  bytes udp_prefix = 5;
+ }
+ 
+ enum CipherType {
+diff --git a/proxy/shadowsocks/protocol.go b/proxy/shadowsocks/protocol.go
+index 354983f..6a426bf 100644
+--- a/proxy/shadowsocks/protocol.go
++++ b/proxy/shadowsocks/protocol.go
+@@ -139,6 +139,7 @@ func WriteTCPRequest(request *protocol.RequestHeader, writer io.Writer) (buf.Wri
+ 	if account.Cipher.IVSize() > 0 {
+ 		iv = make([]byte, account.Cipher.IVSize())
+ 		common.Must2(rand.Read(iv))
++		copy(iv, account.TCPPrefix)
+ 		if err := buf.WriteAllBytes(writer, iv, nil); err != nil {
+ 			return nil, errors.New("failed to write IV")
+ 		}
+@@ -212,6 +213,7 @@ func EncodeUDPPacket(request *protocol.RequestHeader, payload []byte) (*buf.Buff
+ 	ivLen := account.Cipher.IVSize()
+ 	if ivLen > 0 {
+ 		common.Must2(buffer.ReadFullFrom(rand.Reader, ivLen))
++		copy(buffer.BytesTo(ivLen), account.UDPPrefix)
+ 	}
+ 
+ 	if err := addrParser.WriteAddressPort(buffer, request.Address, request.Port); err != nil {
+diff --git a/proxy/shadowsocks/protocol_test.go b/proxy/shadowsocks/protocol_test.go
+index 5e288d4..04bc9ca 100644
+--- a/proxy/shadowsocks/protocol_test.go
++++ b/proxy/shadowsocks/protocol_test.go
+@@ -1,6 +1,7 @@
+ package shadowsocks_test
+ 
+ import (
++	"bytes"
+ 	"testing"
+ 
+ 	"github.com/google/go-cmp/cmp"
+@@ -23,6 +24,69 @@ func equalRequestHeader(x, y *protocol.RequestHeader) bool {
+ 	}))
+ }
+ 
++func TestOutlinePrefixesOccupySaltBytes(t *testing.T) {
++	tcpPrefix := []byte("POST ")
++	udpPrefix := []byte{0x05, 0xdc, 0x5f, 0xe0, 0x01, 0x20}
++	request := &protocol.RequestHeader{
++		Version: Version,
++		Command: protocol.RequestCommandTCP,
++		Address: net.DomainAddress("example.com"),
++		Port:    443,
++		User: &protocol.MemoryUser{
++			Account: toAccount(&Account{
++				Password:   "outline-test",
++				CipherType: CipherType_AES_256_GCM,
++				TcpPrefix:  tcpPrefix,
++				UdpPrefix:  udpPrefix,
++			}),
++		},
++	}
++	tcp := buf.New()
++	defer tcp.Release()
++	_, err := WriteTCPRequest(request, tcp)
++	common.Must(err)
++	if !bytes.Equal(tcp.Bytes()[:len(tcpPrefix)], tcpPrefix) {
++		t.Fatalf("TCP salt prefix = %v, want %v", tcp.Bytes()[:len(tcpPrefix)], tcpPrefix)
++	}
++
++	udp, err := EncodeUDPPacket(request, []byte("payload"))
++	common.Must(err)
++	defer udp.Release()
++	if !bytes.Equal(udp.Bytes()[:len(udpPrefix)], udpPrefix) {
++		t.Fatalf("UDP salt prefix = %v, want %v", udp.Bytes()[:len(udpPrefix)], udpPrefix)
++	}
++}
++
++func TestOutlinePrefixLimit(t *testing.T) {
++	_, err := (&Account{
++		Password:   "outline-test",
++		CipherType: CipherType_AES_128_GCM,
++		TcpPrefix:  bytes.Repeat([]byte{0x41}, 9),
++	}).AsAccount()
++	if err == nil {
++		t.Fatal("expected prefix that leaves fewer than 8 random salt bytes to be rejected")
++	}
++	_, err = (&Account{
++		Password:   "outline-test",
++		CipherType: CipherType_AES_128_GCM,
++		TcpPrefix:  bytes.Repeat([]byte{0x41}, 17),
++	}).AsAccount()
++	if err == nil {
++		t.Fatal("expected prefix longer than the Outline maximum to be rejected")
++	}
++}
++
++func TestOutlinePrefixKeepsRandomTailForLongSalt(t *testing.T) {
++	_, err := (&Account{
++		Password:   "outline-test",
++		CipherType: CipherType_AES_256_GCM,
++		TcpPrefix:  bytes.Repeat([]byte{0x41}, 16),
++	}).AsAccount()
++	if err != nil {
++		t.Fatalf("16-byte Outline prefix should retain a 16-byte random salt tail: %v", err)
++	}
++}
++
+ func TestUDPEncodingDecoding(t *testing.T) {
+ 	testRequests := []protocol.RequestHeader{
+ 		{

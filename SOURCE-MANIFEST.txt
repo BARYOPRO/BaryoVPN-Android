@@ -1,0 +1,9 @@
+BaryoVPN source package
+Version: 2.43.14
+Android versionCode: 401
+Android versionName: 2.43.14
+Release date: 2026-11-28
+The native Android engine is locally built from the pinned libXray v26.11.9 source with an intentionally reduced Xray protocol registry.
+Generated build outputs, local.properties, keystores, node_modules, and Expo caches are excluded.
+The release signing identity is intentionally preserved for update compatibility; the keystore is delivered separately in this private archive.
+Files included: 360
