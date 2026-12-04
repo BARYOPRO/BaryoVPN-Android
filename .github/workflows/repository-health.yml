@@ -1,0 +1,44 @@
+name: Repository health
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    name: Validate public documentation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate required files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s README.md
+          test -s SECURITY.md
+          test -s CONTRIBUTING.md
+          test -s LICENSE
+          test -s assets/baryovpn-hero.png
+          test -s .github/ISSUE_TEMPLATE/bug_report.yml
+          test -s .github/ISSUE_TEMPLATE/feature_request.yml
+          test -s .github/pull_request_template.md
+
+      - name: Validate release references
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'releases/latest' README.md
+          grep -q 'v2.43.39' README.md
+          grep -q 'arm64-v8a' README.md
+          grep -q 'armeabi-v7a' README.md
+          grep -q 'x86_64' README.md
+
+      - name: Validate YAML syntax
+        run: ruby -e 'require "yaml"; Dir[".github/**/*.yml", ".github/**/*.yaml"].each { |f| YAML.load_file(f); puts "OK #{f}" }'

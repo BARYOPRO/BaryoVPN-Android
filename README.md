@@ -1,65 +1,58 @@
 <div align="center">
-  <img src="assets/baryovpn-hero.png" alt="BaryoVPN — a clear, private and reliable Android VPN experience" width="820" />
+  <img src="assets/baryovpn-hero.png" alt="BaryoVPN for Android" width="820" />
 
-  <h1>BaryoVPN for Android</h1>
-  <p><strong>Connect with clarity. Manage profiles with confidence.</strong></p>
-  <p>Organized server profiles · Live connection insight · Privacy-minded controls</p>
+  # BaryoVPN for Android
+
+  **A clear, privacy-minded Android VPN experience.**
+
+  Organized profiles · Live connection insight · Four native ABIs · Signed releases
 
   <p>
     <a href="https://github.com/BARYOPRO/BaryoVPN-Android/releases/latest"><img src="https://img.shields.io/github/v/release/BARYOPRO/BaryoVPN-Android?display_name=tag&style=for-the-badge&logo=android&logoColor=white&label=Latest%20release&color=2563EB" alt="Latest release" /></a>
     <a href="https://github.com/BARYOPRO/BaryoVPN-Android/releases"><img src="https://img.shields.io/github/downloads/BARYOPRO/BaryoVPN-Android/total?style=for-the-badge&logo=github&logoColor=white&label=Downloads&color=0F766E" alt="Total downloads" /></a>
-    <a href="https://github.com/BARYOPRO/BaryoVPN-Android/issues/new?template=bug_report.md"><img src="https://img.shields.io/badge/Report%20a%20bug-DC2626?style=for-the-badge&logo=github&logoColor=white" alt="Report a bug" /></a>
+    <a href="https://github.com/BARYOPRO/BaryoVPN-Android/issues"><img src="https://img.shields.io/github/issues/BARYOPRO/BaryoVPN-Android?style=for-the-badge&logo=github&logoColor=white&label=Issues&color=7C3AED" alt="Open issues" /></a>
+  </p>
+
+  <p>
+    <a href="https://github.com/BARYOPRO/BaryoVPN-Android/releases/latest">Download latest</a> ·
+    <a href="https://github.com/BARYOPRO/BaryoVPN-Android/releases">Release history</a> ·
+    <a href="https://github.com/BARYOPRO/BaryoVPN-Android/issues/new/choose">Report a problem</a> ·
+    <a href="SECURITY.md">Security</a>
   </p>
 </div>
 
 > [!IMPORTANT]
-> This repository is the official **APK-only distribution hub** for BaryoVPN Android. It intentionally does not contain application source code, signing keys, private configuration, subscription URLs or server information.
+> This is the official **APK distribution hub** for BaryoVPN Android. The application source code, signing keys, private configuration, subscription URLs and server credentials are intentionally kept outside this public repository.
 
-## Start here
+## Download and install
 
-BaryoVPN is built for people who want a VPN app that explains what is happening instead of hiding it behind a single switch. Add a profile or subscription, choose a route, review the connection state and keep useful diagnostics close at hand.
+For most users, download the **Universal APK**. It contains all four supported Android ABIs and is the safest choice when you do not know your device architecture.
 
-**[Download the latest release](https://github.com/BARYOPRO/BaryoVPN-Android/releases/latest)** · **[See all releases](https://github.com/BARYOPRO/BaryoVPN-Android/releases)** · **[Report a problem](https://github.com/BARYOPRO/BaryoVPN-Android/issues/new/choose)**
+| Download | ABI | Best for |
+| --- | --- | --- |
+| [Universal APK](https://github.com/BARYOPRO/BaryoVPN-Android/releases/latest) | `arm64-v8a` + `armeabi-v7a` + `x86` + `x86_64` | **Recommended** when unsure |
+| [arm64-v8a APK](https://github.com/BARYOPRO/BaryoVPN-Android/releases/latest) | `arm64-v8a` | Modern ARM phones; smallest common download |
+| [armeabi-v7a APK](https://github.com/BARYOPRO/BaryoVPN-Android/releases/latest) | `armeabi-v7a` | Older 32-bit ARM phones |
+| [x86 APK](https://github.com/BARYOPRO/BaryoVPN-Android/releases/latest) | `x86` | Older Intel devices and emulators |
+| [x86_64 APK](https://github.com/BARYOPRO/BaryoVPN-Android/releases/latest) | `x86_64` | 64-bit Intel devices and emulators |
 
-## Latest release: 2.43.9 · Build 396
+Every release also includes a `SHA256SUMS.txt` file. Verify the checksum after downloading when the file will be used on a sensitive device. Android will show its normal installer confirmation; BaryoVPN does not install APKs silently.
 
-The latest release focuses on a faster, lighter everyday experience:
+## What BaryoVPN offers
 
-- Smoother switching between tabs and settings sections.
-- Fewer unnecessary screen updates while live traffic changes.
-- Faster-feeling Servers, Proxy, Privacy, Hotspot and diagnostics screens.
-- Live traffic and activity information remain available where they matter.
-- The same signing certificate as previous releases.
-
-### Choose your APK
-
-If you are not sure which file to install, choose **Universal**. For the smallest download on a modern Android phone, choose **arm64-v8a**.
-
-| Device | Recommended download |
+| Area | Experience |
 | --- | --- |
-| Most modern Android phones | [arm64-v8a](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v2.43.9/BaryoVPN-2.43.9-Build396-arm64-v8a.apk) |
-| Older 32-bit ARM phones | [armeabi-v7a](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v2.43.9/BaryoVPN-2.43.9-Build396-armeabi-v7a.apk) |
-| Intel 32-bit devices or emulators | [x86](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v2.43.9/BaryoVPN-2.43.9-Build396-x86.apk) |
-| Intel 64-bit devices or emulators | [x86_64](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v2.43.9/BaryoVPN-2.43.9-Build396-x86_64.apk) |
-| Unsure of your architecture | [Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v2.43.9/BaryoVPN-2.43.9-Build396-universal.apk) |
-
-> Android will show its normal installer confirmation. BaryoVPN never installs APKs silently.
-
-## The BaryoVPN experience
-
-| Area | Designed for |
-| --- | --- |
-| **Home dashboard** | See protection state, selected profile, latency, protocol, DNS mode and live traffic in one calm view. |
-| **Server center** | Search, select, test and organize individual profiles or complete subscription groups. |
-| **Privacy controls** | Tune DNS, IPv6 protection, app coverage, kill switch behavior and Ghost Mode. |
-| **Subscriptions and QR** | Import supported links and subscription sources with validation and clear feedback. |
-| **Local diagnostics** | Review connection events and sanitized runtime guidance directly on the device. |
-| **Proxy and hotspot** | Use local proxy endpoints and inspect gateway activity when those modes are enabled. |
-| **Responsive interface** | Enjoy a consistent layout across small phones, larger screens, light mode and dark mode. |
+| **Home dashboard** | Protection state, selected profile, latency, protocol, DNS mode and live traffic in one calm view. |
+| **Server center** | Search, select, test and organize individual profiles or subscription groups. |
+| **Privacy controls** | DNS, IPv6 protection, app coverage, kill-switch guidance and Ghost Mode controls. |
+| **Profiles and QR** | Import supported links, JSON files, QR codes and subscription sources with validation. |
+| **Local diagnostics** | Review sanitized connection events and runtime guidance directly on the device. |
+| **Proxy and gateway** | Use local SOCKS5/HTTP proxy endpoints and inspect gateway activity when enabled. |
+| **Responsive UI** | Consistent layouts across compact phones, large screens, light mode and dark mode. |
 
 ## Supported profile formats
 
-Support depends on the fields supplied by a profile and the capabilities of the bundled core. Common formats include:
+Support depends on the fields supplied by a profile and the capabilities of the bundled Xray/libXray core. Common formats include:
 
 - VLESS, including common Reality and Vision fields
 - VMess
@@ -69,36 +62,49 @@ Support depends on the fields supplied by a profile and the capabilities of the 
 - SOCKS5 and HTTP proxy profiles
 - XHTTP transport profiles
 
-Incomplete or invalid data is reported instead of being silently treated as a working connection.
+Invalid or incomplete data is reported clearly instead of being silently treated as a working connection.
 
-## Privacy by design
+## Privacy and security
 
-BaryoVPN keeps profiles, credentials and subscription URLs in protected local storage paths on the device. Diagnostic views are designed to avoid exposing secrets, and the public repository does not contain private server data or signing material.
+BaryoVPN is designed around local control:
 
-WebRTC Privacy Guard strengthens routing and blocks known STUN/TURN probe paths while the VPN is active. Android and browser behavior can vary by device and application, so no privacy feature should be treated as a guarantee against every environment.
+- Profiles and credentials stay in protected local storage paths on the device.
+- Diagnostic views are sanitized to avoid exposing secrets.
+- The public repository contains no private server data, subscription links or signing material.
+- Android owns the VPN permission and installer confirmation flows.
 
-For responsible security reports, read [SECURITY.md](SECURITY.md). Never publish credentials, subscription URLs, UUIDs or private server details in an issue.
+No VPN application can guarantee privacy in every network, device or application environment. Review the [security policy](SECURITY.md) before opening a public issue, and never post UUIDs, passwords, subscription URLs, access keys or private server details.
 
 ## Compatibility
 
-- Android 7.0 and newer (minimum API 24)
-- Five architecture-aware APK variants in every release
-- Android's standard VPN permission and installer flows
+- Android 7.0 or newer — minimum API 24
+- Signed release APKs for `arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64`
+- Android's standard VPN permission and installation flows
 - Some manufacturers require battery-optimization exemptions for reliable background operation
 
-## Help and feedback
+## Release quality
 
-- [Report a reproducible bug](https://github.com/BARYOPRO/BaryoVPN-Android/issues/new?template=bug_report.md)
-- [Suggest an improvement](https://github.com/BARYOPRO/BaryoVPN-Android/issues/new?template=feature_request.md)
+Release assets are published with a monotonically increasing Android `versionCode`, a unique Git tag and SHA-256 checksums. The release process validates APK integrity, package metadata, signing status and native ABI contents before publication.
+
+The current public release is [BaryoVPN 2.43.39 · Build 426](https://github.com/BARYOPRO/BaryoVPN-Android/releases/tag/v2.43.39), which includes Universal and ABI-specific APKs.
+
+## Help, bugs and ideas
+
+- [Report a reproducible bug](https://github.com/BARYOPRO/BaryoVPN-Android/issues/new?template=bug_report.yml)
+- [Suggest an improvement](https://github.com/BARYOPRO/BaryoVPN-Android/issues/new?template=feature_request.yml)
 - [Browse open issues](https://github.com/BARYOPRO/BaryoVPN-Android/issues)
 - [Read the security policy](SECURITY.md)
-- [Browse release history](https://github.com/BARYOPRO/BaryoVPN-Android/releases)
+- [Browse all releases](https://github.com/BARYOPRO/BaryoVPN-Android/releases)
 
-When opening an issue, include the app version, Android version, device model, selected APK architecture and a short reproduction path. Remove private configuration data before posting.
+When reporting a bug, include the app version, Android version, device model, APK architecture and a short reproduction path. Remove all private configuration data before posting.
+
+## License
+
+This public distribution repository is **All rights reserved**. See [LICENSE](LICENSE) for the applicable terms. The public APK and branding may not be copied, modified, redistributed or used to create a derivative product without written permission from the copyright holder.
 
 <div align="center">
   <br />
   <strong>BaryoVPN</strong> · clear status · organized profiles · ready to connect
   <br />
-  <sub>Official Android APK distribution · Source and signing material are intentionally kept private</sub>
+  <sub>Official Android APK distribution · private source and signing material</sub>
 </div>

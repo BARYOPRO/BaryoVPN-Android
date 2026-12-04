@@ -1,0 +1,76 @@
+name: Bug report
+description: Report a reproducible user-facing problem in BaryoVPN.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. **Never include credentials, UUIDs, subscription URLs, access keys or private server details.**
+  - type: input
+    id: version
+    attributes:
+      label: BaryoVPN version
+      placeholder: 2.43.39 (Build 426)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: Samsung Galaxy S23 · Android 15
+    validations:
+      required: true
+  - type: dropdown
+    id: abi
+    attributes:
+      label: Installed APK architecture
+      options:
+        - Universal
+        - arm64-v8a
+        - armeabi-v7a
+        - x86
+        - x86_64
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Give a short, numbered path that another person can follow.
+      placeholder: |
+        1. Open...
+        2. Select...
+        3. Tap...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Sanitized diagnostics or screenshots
+      description: Remove all private configuration and personal data first.
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed credentials, UUIDs, access keys, subscription URLs and private server details.
+          required: true
+        - label: I searched existing issues and found no duplicate.
+          required: true
