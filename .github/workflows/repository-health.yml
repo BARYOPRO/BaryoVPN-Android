@@ -59,11 +59,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -q '^# ' README.md
-          grep -q '^## Download' README.md
-          grep -q '^## Security' README.md
-          grep -q '^# Security Policy' SECURITY.md
-          grep -q '^# Contributing' CONTRIBUTING.md
+          grep -q '^## Download and install' README.md
+          grep -q '^## Privacy and security' README.md
+          grep -q '^# Security policy' SECURITY.md
+          grep -q '^# Contributing to BaryoVPN' CONTRIBUTING.md
 
   release-integrity:
     name: Verify latest release assets
