@@ -1,9 +1,17 @@
-BaryoVPN source package
-Version: 2.43.14
-Android versionCode: 401
-Android versionName: 2.43.14
-Release date: 2026-11-28
-The native Android engine is locally built from the pinned libXray v26.11.9 source with an intentionally reduced Xray protocol registry.
-Generated build outputs, local.properties, keystores, node_modules, and Expo caches are excluded.
-The release signing identity is intentionally preserved for update compatibility; the keystore is delivered separately in this private archive.
-Files included: 360
+BaryoVPN Android public source manifest
+Version: 2.43.43
+Android versionCode: 430
+Android versionName: 2.43.43
+Release tag: v2.43.43
+Release date: 2026-12-04
+
+Public source inventory
+- Tracked public files: 375
+- TypeScript/React Native application source and components
+- Native Kotlin VPN module, services, receivers, runtime, secure storage and tests
+- Generated Android project, Gradle wrapper and build configuration
+- Bundled native libXray integration required by the Android module
+- Unit/regression tests, release scripts and technical documentation
+
+Security exclusions
+Generated build outputs, APKs, AABs, local.properties, keystores, signing configuration, credentials, environment secrets, node_modules, Expo caches and private server/subscription data are excluded. Release signing material is kept separately and is never committed to this public repository.

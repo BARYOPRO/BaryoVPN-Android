@@ -1,25 +1,15 @@
-# اصلاحات نسخه 3.4.31
+# BaryoVPN 3.4.31 Fix Notes
 
-این بسته فقط شامل سورس به‌روزشده است و APK قدیمی یا خروجی‌های کش‌شدهٔ build را شامل نمی‌شود.
+This historical note records the subscription import and layout fixes. It is retained for engineering history; the current release is documented in the main README and release notes.
 
-## اسکن QR برای ساب‌اسکریپشن
+## Subscription QR scanning
+The Add subscription screen accepts subscription URLs from QR codes and validates HTTP/HTTPS input before placing it in the form. The Import server scanner no longer stores a subscription URL as a manual proxy profile; it directs the user to Add subscription instead.
 
-در صفحهٔ **Add subscription** یک گزینهٔ جدید با عنوان **Scan subscription QR** اضافه شده است. این اسکنر فقط URLهای معتبر HTTP یا HTTPS را می‌پذیرد و پس از اسکن، آدرس را به‌صورت خودکار در فرم ساب‌اسکریپشن قرار می‌دهد.
+## Duplicate and empty subscriptions
+Subscription creation validates the fetched payload before writing metadata or profiles. HTTP errors, invalid payloads and the 15-second timeout therefore do not create empty tabs or profiles. Concurrent requests for the same normalized URL are coalesced, and partial writes are rolled back after storage or scheduling failures.
 
-اسکنر مربوط به **Import server** اکنون URL ساب‌اسکریپشن را به‌عنوان کانفیگ دستی ذخیره نمی‌کند. به‌جای آن، پیغام روشن نمایش می‌دهد که این QR باید از مسیر **Add subscription** اضافه شود و یک میانبر مستقیم برای باز کردن آن صفحه ارائه می‌کند. لینک‌های HTTP/HTTPS که شامل نام کاربری هستند همچنان به‌عنوان کانفیگ پراکسی دستی قابل پردازش‌اند.
+## Layout corrections
+Settings and subscription forms were adjusted for narrow displays and long text. Rows and cards can shrink, controls remain separated from labels, and multi-column options wrap safely.
 
-## جلوگیری از ساب‌اسکریپشن‌های تکراری یا خالی
-
-ایجاد ساب‌اسکریپشن اکنون اتمیک است. ابتدا URL دریافت و محتوای آن اعتبارسنجی می‌شود و تنها پس از موفقیت، ساب‌اسکریپشن و پروفایل‌های آن در دستگاه ذخیره خواهند شد. بنابراین خطای HTTP، محتوای نامعتبر یا پایان مهلت ۱۵ ثانیه‌ای باعث ساخت تب یا پروفایل خالی نمی‌شود.
-
-درخواست‌های هم‌زمان برای یک URL نرمال‌شده نیز به یک عملیات واحد متصل می‌شوند. در صورت خطای مرحلهٔ ذخیره‌سازی یا زمان‌بندی، هر دادهٔ نیمه‌ساخته‌شده به‌صورت خودکار rollback می‌شود تا تلاش مجدد، ساب یا پروفایل تکراری ایجاد نکند.
-
-## اصلاح بیرون‌زدگی رابط کاربری
-
-چیدمان صفحهٔ تنظیمات و فرم ساب‌اسکریپشن برای نمایشگرهای باریک و متن‌های طولانی اصلاح شده است. متن‌ها در ردیف‌ها و کارت‌ها اکنون فضای قابل‌جمع‌شدن دارند، کنترل‌ها از متن جدا نمی‌شوند و گزینه‌های چندستونه با حداقل عرض و wrapping مناسب نمایش داده می‌شوند.
-
-## اعتبارسنجی
-
-- `pnpm check` با موفقیت اجرا شد.
-- `pnpm test` با موفقیت اجرا شد: ۳ فایل تست و ۴۸ تست.
-- `pnpm lint` بدون خطا اجرا شد. شش هشدار باقی‌مانده، از قبل در فایل‌های تغییرنیافته وجود داشتند و به این اصلاحات مرتبط نیستند.
+## Historical validation
+The original change was checked with TypeScript validation, tests and lint.
