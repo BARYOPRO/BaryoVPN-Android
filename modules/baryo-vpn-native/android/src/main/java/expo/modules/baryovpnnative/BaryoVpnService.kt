@@ -85,6 +85,7 @@ class BaryoVpnService : VpnService(), DialerController {
   @Volatile private var batterySaverMode = true
   @Volatile private var stabilityGuard = true
   @Volatile private var scheduledStart = false
+  @Volatile private var smartPauseActive = false
   private var scheduledStartAttempts = 0
   @Volatile private var networkTransitionActive = false
   private val recoveryInProgress = AtomicBoolean(false)
@@ -120,6 +121,24 @@ class BaryoVpnService : VpnService(), DialerController {
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     VpnRuntime.persistBreadcrumb(this, "service-received", intent?.action ?: "null")
     when (intent?.action) {
+      ACTION_SMART_PAUSE_START -> {
+        if (VpnRuntime.snapshot()["state"] != "connected") return START_NOT_STICKY
+        smartPauseActive = true
+        cancelReconnect()
+        trafficJob?.cancel(true)
+        trafficJob = null
+        networkRecoveryJob?.cancel(true)
+        networkRecoveryJob = null
+        healthJob?.cancel(true)
+        healthJob = null
+        unregisterNetworkCallback()
+        worker.execute {
+          runCatching { XrayInterop.invoke("stopXray") }
+          VpnRuntime.addLog("info", "Smart Pause active: VPN runtime is sleeping until the scheduled resume")
+          updateNotification("VPN paused temporarily")
+        }
+        return START_STICKY
+      }
       ACTION_STOP -> {
         synchronized(lifecycleLock) {
           stopRequested = true
@@ -193,6 +212,7 @@ class BaryoVpnService : VpnService(), DialerController {
           return START_NOT_STICKY
         }
         if (intent?.action == ACTION_SCHEDULE_ON || intent?.action == ACTION_SMART_PAUSE_RESUME) {
+          smartPauseActive = false
           scheduledStart = true
           scheduledStartAttempts = 0
           scheduledStartRetryJob?.cancel(false)
@@ -579,6 +599,7 @@ class BaryoVpnService : VpnService(), DialerController {
   }
 
   private fun startSampling() {
+    smartPauseActive = false
     trafficJob?.cancel(true)
     networkRecoveryJob?.cancel(true)
     networkRecoveryPending = false
@@ -1410,6 +1431,7 @@ class BaryoVpnService : VpnService(), DialerController {
     const val ACTION_STOP = "expo.modules.baryovpnnative.STOP"
     const val ACTION_SCHEDULE_ON = "expo.modules.baryovpnnative.SCHEDULE_ON"
     const val ACTION_SCHEDULE_OFF = "expo.modules.baryovpnnative.SCHEDULE_OFF"
+    const val ACTION_SMART_PAUSE_START = "expo.modules.baryovpnnative.SMART_PAUSE_START"
     const val ACTION_SMART_PAUSE_RESUME = "expo.modules.baryovpnnative.SMART_PAUSE_RESUME"
     const val EXTRA_XRAY_CONFIG = "xrayConfig"
     const val EXTRA_OPTIONS = "options"

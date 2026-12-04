@@ -2184,7 +2184,14 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
       const options = nativeOptions(selectedProfile, settings);
       smartPauseOperation.current = true;
       try {
-        await disconnect();
+        const exactAlarmAllowed =
+          await BaryoVpnNative.canScheduleExactAlarmsAsync();
+        if (!exactAlarmAllowed) {
+          await BaryoVpnNative.openScheduleExactAlarmSettingsAsync();
+          throw new Error(
+            "Android opened Alarms & reminders for Baryo VPN. Allow exact alarms, return to Baryo VPN, then tap Smart Pause again.",
+          );
+        }
         await BaryoVpnNative.configureSmartPauseAsync(
           resumeAt,
           config,
@@ -2203,7 +2210,7 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
         smartPauseOperation.current = false;
       }
     },
-    [disconnect, selectedProfile, settings],
+    [selectedProfile, settings],
   );
 
   // This ref is set only by an explicit user selection, so restoring the last

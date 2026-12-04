@@ -76,6 +76,7 @@ class BaryoVpnScheduleReceiver : BroadcastReceiver() {
     const val ACTION_SCHEDULE_ON = "expo.modules.baryovpnnative.SCHEDULE_ALARM_ON"
     const val ACTION_SCHEDULE_OFF = "expo.modules.baryovpnnative.SCHEDULE_ALARM_OFF"
     const val ACTION_SMART_PAUSE_RESUME = "expo.modules.baryovpnnative.SMART_PAUSE_RESUME"
+    const val ACTION_SMART_PAUSE_START = "expo.modules.baryovpnnative.SMART_PAUSE_START"
     const val KEY_SCHEDULE_ENABLED = "schedule.enabled"
     const val KEY_SMART_PAUSE_RESUME_AT = "smart.pause.resume.at"
     const val KEY_SMART_PAUSE_CONFIG = "smart.pause.config"
@@ -109,6 +110,8 @@ object SmartPauseController {
       if (showIntent != null) alarm.setAlarmClock(AlarmManager.AlarmClockInfo(resumeAt, showIntent), pending)
       else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, resumeAt, pending)
       else alarm.setExact(AlarmManager.RTC_WAKEUP, resumeAt, pending)
+      val pauseIntent = Intent(context, BaryoVpnService::class.java).setAction(BaryoVpnService.ACTION_SMART_PAUSE_START)
+      context.startForegroundServiceCompat(pauseIntent)
       VpnRuntime.addLog("info", "Smart Pause resume alarm armed for $resumeAt")
     } catch (error: Throwable) {
       disable(context)

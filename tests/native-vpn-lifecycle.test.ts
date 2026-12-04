@@ -281,6 +281,40 @@ describe("Android VPN background lifecycle contract", () => {
     expect(receiver).toContain("Exact alarm permission was revoked");
   });
 
+  it("pauses the active runtime without disconnecting and resumes from the exact alarm", () => {
+    const receiver = read(
+      "modules/baryo-vpn-native/android/src/main/java/expo/modules/baryovpnnative/BaryoVpnScheduleReceiver.kt",
+    );
+    const service = read(
+      "modules/baryo-vpn-native/android/src/main/java/expo/modules/baryovpnnative/BaryoVpnService.kt",
+    );
+    const provider = read("lib/vpn/VpnProvider.tsx");
+    const smartPauseStart = provider.indexOf("const startSmartPause =");
+    const smartPauseEnd = provider.indexOf(
+      "// This ref is set only by an explicit user selection",
+      smartPauseStart,
+    );
+    const smartPauseProvider = provider.slice(smartPauseStart, smartPauseEnd);
+    expect(receiver).toContain("ACTION_SMART_PAUSE_START");
+    expect(receiver).toContain(
+      "setAction(BaryoVpnService.ACTION_SMART_PAUSE_START)",
+    );
+    expect(receiver).toContain(
+      "action = BaryoVpnService.ACTION_SMART_PAUSE_RESUME",
+    );
+    expect(service).toContain("ACTION_SMART_PAUSE_START ->");
+    expect(service).toContain("smartPauseActive = true");
+    expect(service).toContain('XrayInterop.invoke("stopXray")');
+    expect(service).toContain("return START_STICKY");
+    expect(service).toContain(
+      'const val ACTION_SMART_PAUSE_START = "expo.modules.baryovpnnative.SMART_PAUSE_START"',
+    );
+    expect(smartPauseProvider).toContain("canScheduleExactAlarmsAsync");
+    expect(smartPauseProvider).toContain("openScheduleExactAlarmSettingsAsync");
+    expect(smartPauseProvider).toContain("configureSmartPauseAsync");
+    expect(smartPauseProvider).not.toContain("await disconnect()");
+  });
+
   it("rolls back both alarms and reconciles immediately after clock or timezone changes", () => {
     const receiver = read(
       "modules/baryo-vpn-native/android/src/main/java/expo/modules/baryovpnnative/BaryoVpnScheduleReceiver.kt",

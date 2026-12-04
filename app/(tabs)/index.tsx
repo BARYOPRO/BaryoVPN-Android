@@ -306,9 +306,17 @@ export default function HomeScreen() {
           tone: "ok",
         });
       } catch (error) {
+        const rawMessage = formatError(error, "VPN_RUNTIME");
+        const exactAlarmPermission =
+          rawMessage.toLowerCase().includes("alarms & reminders") ||
+          rawMessage.toLowerCase().includes("exact alarm");
         setNotice({
-          title: "Smart Pause unavailable",
-          message: formatError(error, "VPN_RUNTIME"),
+          title: exactAlarmPermission
+            ? "Allow Alarms & reminders"
+            : "Smart Pause unavailable",
+          message: exactAlarmPermission
+            ? "Android settings opened. Enable Alarms & reminders for Baryo VPN, return to the app, then tap Smart Pause again. Your VPN stays connected until the pause is successfully scheduled."
+            : rawMessage,
           tone: "error",
         });
       }
