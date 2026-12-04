@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: repository-health-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -13,9 +18,12 @@ jobs:
   documentation:
     name: Validate public documentation
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Validate required files
         shell: bash
@@ -26,9 +34,11 @@ jobs:
           test -s CONTRIBUTING.md
           test -s LICENSE
           test -s assets/baryovpn-hero.png
+          test -s .github/ISSUE_TEMPLATE/config.yml
           test -s .github/ISSUE_TEMPLATE/bug_report.yml
           test -s .github/ISSUE_TEMPLATE/feature_request.yml
           test -s .github/pull_request_template.md
+          test -s .github/release.yml
 
       - name: Validate release references
         shell: bash
@@ -39,6 +49,56 @@ jobs:
           grep -q 'arm64-v8a' README.md
           grep -q 'armeabi-v7a' README.md
           grep -q 'x86_64' README.md
+          grep -q 'x86' README.md
 
       - name: Validate YAML syntax
+        shell: bash
         run: ruby -e 'require "yaml"; Dir[".github/**/*.yml", ".github/**/*.yaml"].each { |f| YAML.load_file(f); puts "OK " + f }'
+
+      - name: Validate Markdown essentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q '^# ' README.md
+          grep -q '^## Download' README.md
+          grep -q '^## Security' README.md
+          grep -q '^# Security Policy' SECURITY.md
+          grep -q '^# Contributing' CONTRIBUTING.md
+
+  release-integrity:
+    name: Verify latest release assets
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify signed APK asset set
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/latest"
+          release="$(curl --fail-with-body --silent --show-error \
+            --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "$api")"
+
+          test "$(jq -r '.draft' <<<"$release")" = false
+          test "$(jq -r '.prerelease' <<<"$release")" = false
+
+          apk_count="$(jq '[.assets[] | select(.name | endswith("-release.apk"))] | length' <<<"$release")"
+          test "$apk_count" -eq 5
+
+          for pattern in \
+            'universal-release.apk' \
+            'arm64-v8a-release.apk' \
+            'armeabi-v7a-release.apk' \
+            'x86_64-release.apk' \
+            'x86-release.apk'; do
+            jq -e --arg pattern "$pattern" '.assets[] | select(.name | endswith($pattern)) | select(.size > 0)' <<<"$release" >/dev/null
+          done
+
+          jq -e '.assets[] | select(.name | endswith("SHA256SUMS.txt")) | select(.size > 0)' <<<"$release" >/dev/null
+          echo "Latest release asset set is complete: $(jq -r '.tag_name' <<<"$release")"
