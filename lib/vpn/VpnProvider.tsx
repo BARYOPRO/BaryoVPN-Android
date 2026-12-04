@@ -700,22 +700,13 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
       const poll = () => {
         if (cancelled || AppState.currentState !== "active") return;
         refreshNative();
-        // Native sampling is already battery-aware (3s in saver mode), so a
-        // one-second bridge read only wakes JS and causes redundant renders.
-        // Keep normal mode responsive, but align saver mode with the native
-        // sampler while retaining externally-started VPN discovery.
+        // Native sampling is battery-aware; keep the bridge read faster than
+        // the freshness window so LIVE/MEASURING changes are visible promptly.
         const live =
           statusRef.current.state === "connected" ||
           statusRef.current.state === "connecting" ||
           statusRef.current.state === "disconnecting";
-        const interval =
-          (settings.batterySaverMode ?? true)
-            ? live
-              ? 3000
-              : 6000
-            : live
-              ? 1500
-              : 3000;
+        const interval = live ? 1000 : 2500;
         timer = setTimeout(poll, interval);
       };
       poll();
@@ -2155,7 +2146,8 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
     if (smartPauseOperation.current) return;
     smartPauseOperation.current = true;
     try {
-      if (Platform.OS === "android") await BaryoVpnNative.cancelSmartPauseAsync();
+      if (Platform.OS === "android")
+        await BaryoVpnNative.cancelSmartPauseAsync();
       setSmartPause(null);
       await AsyncStorage.removeItem(SMART_PAUSE_STORAGE_KEY);
     } finally {

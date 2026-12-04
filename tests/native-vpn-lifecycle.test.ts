@@ -173,6 +173,23 @@ describe("Android VPN background lifecycle contract", () => {
     expect(service).toContain("VpnRuntime.markDisconnected()");
   });
 
+  it("keeps telemetry state responsive and makes LIVE versus MEASURING explicit", () => {
+    const runtime = read(
+      "modules/baryo-vpn-native/android/src/main/java/expo/modules/baryovpnnative/VpnRuntime.kt",
+    );
+    const service = read(
+      "modules/baryo-vpn-native/android/src/main/java/expo/modules/baryovpnnative/BaryoVpnService.kt",
+    );
+    const provider = read("lib/vpn/VpnProvider.tsx");
+    const dashboard = read("components/dashboard-view.tsx");
+    expect(runtime).toContain("TRAFFIC_SAMPLE_STALE_MS = 4_500L");
+    expect(service).toContain("trafficIntervalMs = if (lowPowerMode) 1500L else 1000L");
+    expect(service).toContain("Thread.sleep(250L)");
+    expect(provider).toContain("live ? 1000 : 2500");
+    expect(dashboard).toContain('const telemetryLabel = trafficRateLive');
+    expect(dashboard).toContain('accessibilityLabel={`Traffic telemetry ${telemetryLabel.toLowerCase()}`}');
+  });
+
   it("recovers the active runtime after a transient Wi-Fi/mobile network switch", () => {
     const service = read(
       "modules/baryo-vpn-native/android/src/main/java/expo/modules/baryovpnnative/BaryoVpnService.kt",

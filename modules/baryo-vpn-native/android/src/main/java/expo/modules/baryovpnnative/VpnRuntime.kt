@@ -11,7 +11,10 @@ internal object VpnRuntime {
   private const val TOTAL_UPLOAD = "total.upload.bytes"
   private const val TOTALS_PERSIST_INTERVAL_MS = 15_000L
   private const val TOTALS_PERSIST_BYTES = 256L * 1024L
-  private const val TRAFFIC_SAMPLE_STALE_MS = 8_000L
+  // A stale counter must leave LIVE quickly, but not flicker between samples.
+  // The sampler runs at 1-1.5s, so 4.5s gives a responsive state transition
+  // while tolerating one delayed Android/OEM scheduler tick.
+  private const val TRAFFIC_SAMPLE_STALE_MS = 4_500L
   private val lock = Any()
   private val logs = ArrayDeque<Map<String, Any>>()
 

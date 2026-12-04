@@ -622,7 +622,9 @@ class BaryoVpnService : VpnService(), DialerController {
     // changes how often diagnostic counters are sampled and rendered. Respect
     // Android's system Battery Saver even when the in-app toggle is off.
     val lowPowerMode = batterySaverMode || isSystemPowerSaverEnabled()
-    val trafficIntervalMs = if (lowPowerMode) 3000L else 2000L
+    // Telemetry is not the tunnel itself. Keep the counters responsive even
+    // in saver mode so the UI does not remain in MEASURING for several ticks.
+    val trafficIntervalMs = if (lowPowerMode) 1500L else 1000L
     val networkInterval = if (lowPowerMode) 10L else NETWORK_WATCH_INTERVAL_SECONDS
     val healthInitial = if (lowPowerMode) 25L else HEALTH_CHECK_INITIAL_SECONDS
     val healthInterval = if (lowPowerMode) 30L else HEALTH_CHECK_INTERVAL_SECONDS
@@ -633,7 +635,7 @@ class BaryoVpnService : VpnService(), DialerController {
       runScheduledSafely("Initial traffic sampler") {
         sampleTrafficOnce()
         if (VpnRuntime.snapshot()["trafficAvailable"] != true) {
-          Thread.sleep(350L)
+          Thread.sleep(250L)
           sampleTrafficOnce()
         }
       }

@@ -1036,6 +1036,11 @@ export function DashboardView({
   const failed = status.state === "error" && !disconnecting;
   const trafficLive = connected && status.trafficAvailable;
   const trafficRateLive = trafficLive && status.trafficRateReady;
+  const telemetryLabel = trafficRateLive
+    ? "LIVE"
+    : connected
+      ? "MEASURING"
+      : "IDLE";
   const orbState = connected
     ? "connected"
     : disconnecting
@@ -1362,30 +1367,58 @@ export function DashboardView({
             </View>
             <View style={hs.liveRow}>
               <View
+                accessibilityRole="text"
+                accessibilityLabel={`Traffic telemetry ${telemetryLabel.toLowerCase()}`}
                 style={[
                   hs.livePill,
                   {
-                    backgroundColor: `${trafficRateLive ? colors.success : colors.muted}1A`,
+                    backgroundColor: `${trafficRateLive ? colors.success : connected ? colors.warning : colors.muted}14`,
+                    borderColor: `${trafficRateLive ? colors.success : connected ? colors.warning : colors.muted}45`,
                   },
                 ]}
               >
+                <MaterialIcons
+                  name={
+                    trafficRateLive
+                      ? "bolt"
+                      : connected
+                        ? "sync"
+                        : "pause-circle-outline"
+                  }
+                  size={13}
+                  color={
+                    trafficRateLive
+                      ? colors.success
+                      : connected
+                        ? colors.warning
+                        : colors.muted
+                  }
+                />
                 <View
                   style={[
                     hs.liveDot,
                     {
                       backgroundColor: trafficRateLive
                         ? colors.success
-                        : colors.muted,
+                        : connected
+                          ? colors.warning
+                          : colors.muted,
                     },
                   ]}
                 />
                 <Text
                   style={[
                     hs.liveText,
-                    { color: trafficRateLive ? colors.success : colors.muted },
+                    {
+                      color: trafficRateLive
+                        ? colors.success
+                        : connected
+                          ? colors.warning
+                          : colors.muted,
+                    },
                   ]}
                 >
-                  {trafficRateLive ? "LIVE" : connected ? "MEASURING" : "IDLE"}
+                  {telemetryLabel}
                 </Text>
               </View>
             </View>
@@ -1487,7 +1520,10 @@ export function DashboardView({
                   accessibilityRole="button"
                   accessibilityLabel="Cancel Smart Pause"
                   accessibilityHint="Resume the VPN now and remove the automatic resume timer"
-                  accessibilityState={{ disabled: smartPauseBusy, busy: smartPauseBusy }}
+                  accessibilityState={{
+                    disabled: smartPauseBusy,
+                    busy: smartPauseBusy,
+                  }}
                   onPress={onCancelSmartPause}
                   disabled={smartPauseBusy}
                   style={({ pressed }) => [
