@@ -303,6 +303,9 @@ describe("Android VPN background lifecycle contract", () => {
       "action = BaryoVpnService.ACTION_SMART_PAUSE_RESUME",
     );
     expect(service).toContain("ACTION_SMART_PAUSE_START ->");
+    expect(service).toContain('tryEnterForeground("Pausing VPN")');
+    expect(service).toContain("if (smartPauseActive)");
+    expect(service).toContain('updateNotification("Pausing VPN…")');
     expect(service).toContain("smartPauseActive = true");
     expect(service).toContain('XrayInterop.invoke("stopXray")');
     expect(service).toContain("return START_STICKY");
@@ -312,7 +315,26 @@ describe("Android VPN background lifecycle contract", () => {
     expect(smartPauseProvider).toContain("canScheduleExactAlarmsAsync");
     expect(smartPauseProvider).toContain("openScheduleExactAlarmSettingsAsync");
     expect(smartPauseProvider).toContain("configureSmartPauseAsync");
+    expect(smartPauseProvider).toContain("if (smartPauseOperation.current) return");
     expect(smartPauseProvider).not.toContain("await disconnect()");
+  });
+
+  it("cancels Smart Pause by restoring the saved VPN runtime instead of leaving it stopped", () => {
+    const receiver = read(
+      "modules/baryo-vpn-native/android/src/main/java/expo/modules/baryovpnnative/BaryoVpnScheduleReceiver.kt",
+    );
+    const nativeModule = read(
+      "modules/baryo-vpn-native/android/src/main/java/expo/modules/baryovpnnative/BaryoVpnNativeModule.kt",
+    );
+    const provider = read("lib/vpn/VpnProvider.tsx");
+    expect(receiver).toContain("fun cancel(context: Context)");
+    expect(receiver).toContain("Smart Pause cancellation could not resume VPN");
+    expect(receiver).toContain(
+      "action = BaryoVpnService.ACTION_SMART_PAUSE_RESUME",
+    );
+    expect(nativeModule).toContain("SmartPauseController.cancel(context)");
+    expect(provider).toContain("if (smartPauseOperation.current) return");
+    expect(provider).toContain("BaryoVpnNative.cancelSmartPauseAsync()");
   });
 
   it("rolls back both alarms and reconciles immediately after clock or timezone changes", () => {

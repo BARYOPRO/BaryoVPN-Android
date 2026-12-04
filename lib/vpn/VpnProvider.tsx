@@ -2152,13 +2152,20 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
   }, [updateConnectionOrigin]);
 
   const cancelSmartPause = useCallback(async () => {
-    if (Platform.OS === "android") await BaryoVpnNative.cancelSmartPauseAsync();
-    setSmartPause(null);
-    await AsyncStorage.removeItem(SMART_PAUSE_STORAGE_KEY);
+    if (smartPauseOperation.current) return;
+    smartPauseOperation.current = true;
+    try {
+      if (Platform.OS === "android") await BaryoVpnNative.cancelSmartPauseAsync();
+      setSmartPause(null);
+      await AsyncStorage.removeItem(SMART_PAUSE_STORAGE_KEY);
+    } finally {
+      smartPauseOperation.current = false;
+    }
   }, []);
 
   const startSmartPause = useCallback(
     async (minutes: 5 | 10 | 20 | 30) => {
+      if (smartPauseOperation.current) return;
       if (Platform.OS !== "android")
         throw new Error("Smart Pause is available on Android only.");
       if (!selectedProfile)

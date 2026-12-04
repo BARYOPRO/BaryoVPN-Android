@@ -462,7 +462,7 @@ class BaryoVpnNativeModule : Module() {
     }
     AsyncFunction("cancelSmartPauseAsync") {
       val context = requireNotNull(appContext.reactContext)
-      SmartPauseController.disable(context)
+      SmartPauseController.cancel(context)
       mapOf("accepted" to true)
     }
     AsyncFunction("getSmartPauseAsync") {

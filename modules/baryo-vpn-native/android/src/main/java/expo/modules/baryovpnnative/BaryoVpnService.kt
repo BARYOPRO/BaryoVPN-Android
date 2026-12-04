@@ -122,6 +122,11 @@ class BaryoVpnService : VpnService(), DialerController {
     VpnRuntime.persistBreadcrumb(this, "service-received", intent?.action ?: "null")
     when (intent?.action) {
       ACTION_SMART_PAUSE_START -> {
+        if (!tryEnterForeground("Pausing VPN")) return START_NOT_STICKY
+        if (smartPauseActive) {
+          updateNotification("VPN paused temporarily")
+          return START_STICKY
+        }
         if (VpnRuntime.snapshot()["state"] != "connected") return START_NOT_STICKY
         smartPauseActive = true
         cancelReconnect()
@@ -132,6 +137,9 @@ class BaryoVpnService : VpnService(), DialerController {
         healthJob?.cancel(true)
         healthJob = null
         unregisterNetworkCallback()
+        // Publish feedback before JNI stopXray: some OEMs take a noticeable
+        // moment to return from the native stop call.
+        updateNotification("Pausing VPN…")
         worker.execute {
           runCatching { XrayInterop.invoke("stopXray") }
           VpnRuntime.addLog("info", "Smart Pause active: VPN runtime is sleeping until the scheduled resume")

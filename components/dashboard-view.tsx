@@ -67,6 +67,7 @@ export type DashboardViewProps = {
   status: ConnectionStatus;
   settings: VpnSettings;
   busy: boolean;
+  smartPauseBusy?: boolean;
   testing: boolean;
   ghostBusy?: boolean;
   onToggleConnection: () => void;
@@ -1011,6 +1012,7 @@ export function DashboardView({
   status,
   settings,
   busy,
+  smartPauseBusy = false,
   testing,
   ghostBusy,
   onToggleConnection,
@@ -1473,16 +1475,21 @@ export function DashboardView({
                   Smart Pause
                 </Text>
                 <Text style={[hs.pauseSubtitle, { color: colors.muted }]}>
-                  {smartPause
-                    ? `VPN resumes automatically in ${pauseLabel}`
-                    : "Pause VPN, then resume this connection automatically"}
+                  {smartPauseBusy
+                    ? "Applying your pause securely…"
+                    : smartPause
+                      ? `Resumes automatically in ${pauseLabel} · ${new Date(smartPause.resumeAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+                      : "Temporarily sleep the tunnel without losing your server"}
                 </Text>
               </View>
               {smartPause && (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Cancel Smart Pause"
+                  accessibilityHint="Resume the VPN now and remove the automatic resume timer"
+                  accessibilityState={{ disabled: smartPauseBusy, busy: smartPauseBusy }}
                   onPress={onCancelSmartPause}
+                  disabled={smartPauseBusy}
                   style={({ pressed }) => [
                     hs.pauseCancel,
                     pressed && styles.pressed,
@@ -1501,7 +1508,7 @@ export function DashboardView({
                     key={minutes}
                     accessibilityRole="button"
                     accessibilityLabel={`Pause VPN for ${minutes} minutes`}
-                    disabled={!connected || busy}
+                    disabled={!connected || busy || smartPauseBusy}
                     onPress={() =>
                       onStartSmartPause?.(minutes as 5 | 10 | 20 | 30)
                     }
@@ -1512,7 +1519,7 @@ export function DashboardView({
                         borderColor: `${colors.primary}35`,
                       },
                       pressed && styles.pressed,
-                      (!connected || busy) && styles.dimmed,
+                      (!connected || busy || smartPauseBusy) && styles.dimmed,
                     ]}
                   >
                     <Text

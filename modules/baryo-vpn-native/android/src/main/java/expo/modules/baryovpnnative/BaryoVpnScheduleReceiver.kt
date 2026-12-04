@@ -127,6 +127,24 @@ object SmartPauseController {
     store.delete(BaryoVpnScheduleReceiver.KEY_SMART_PAUSE_OPTIONS)
   }
 
+  /** Cancel a live pause and immediately hand the saved runtime back to the service. */
+  fun cancel(context: Context) {
+    val store = SecureConfigStore(context)
+    val resumeAt = store.get(BaryoVpnScheduleReceiver.KEY_SMART_PAUSE_RESUME_AT)
+      ?.toLongOrNull() ?: 0L
+    val config = store.get(BaryoVpnScheduleReceiver.KEY_SMART_PAUSE_CONFIG)
+    val options = store.get(BaryoVpnScheduleReceiver.KEY_SMART_PAUSE_OPTIONS)
+    disable(context)
+    if (resumeAt <= 0L || config.isNullOrBlank() || options.isNullOrBlank()) return
+    val serviceIntent = Intent(context, BaryoVpnService::class.java).apply {
+      action = BaryoVpnService.ACTION_SMART_PAUSE_RESUME
+      putExtra(BaryoVpnService.EXTRA_XRAY_CONFIG, config)
+      putExtra(BaryoVpnService.EXTRA_OPTIONS, options)
+    }
+    runCatching { context.startForegroundServiceCompat(serviceIntent) }
+      .onFailure { VpnRuntime.addLog("error", "Smart Pause cancellation could not resume VPN: ${it.javaClass.simpleName}") }
+  }
+
   fun reconcile(context: Context): Boolean {
     val store = SecureConfigStore(context)
     val resumeAt = store.get(BaryoVpnScheduleReceiver.KEY_SMART_PAUSE_RESUME_AT)?.toLongOrNull() ?: return false

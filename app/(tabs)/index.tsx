@@ -182,6 +182,7 @@ export default function HomeScreen() {
   const tabContentPadding = useTabContentPadding();
   const ghost = useGhostMode();
   const [busy, setBusy] = useState(false);
+  const [smartPauseBusy, setSmartPauseBusy] = useState(false);
   const [testing, setTesting] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
@@ -298,6 +299,8 @@ export default function HomeScreen() {
   const openDiagnostics = useCallback(() => setDiagnosticsOpen(true), []);
   const handleStartSmartPause = useCallback(
     async (minutes: 5 | 10 | 20 | 30) => {
+      if (smartPauseBusy) return;
+      setSmartPauseBusy(true);
       try {
         await startSmartPause(minutes);
         setNotice({
@@ -319,11 +322,15 @@ export default function HomeScreen() {
             : rawMessage,
           tone: "error",
         });
+      } finally {
+        setSmartPauseBusy(false);
       }
     },
-    [startSmartPause],
+    [smartPauseBusy, startSmartPause],
   );
   const handleCancelSmartPause = useCallback(async () => {
+    if (smartPauseBusy) return;
+    setSmartPauseBusy(true);
     try {
       await cancelSmartPause();
       setNotice({
@@ -337,8 +344,10 @@ export default function HomeScreen() {
         message: formatError(error, "VPN_RUNTIME"),
         tone: "error",
       });
+    } finally {
+      setSmartPauseBusy(false);
     }
-  }, [cancelSmartPause]);
+  }, [cancelSmartPause, smartPauseBusy]);
 
   const trafficLive = connected && status.trafficAvailable;
   const trafficWarning = logs.find(
@@ -484,6 +493,7 @@ export default function HomeScreen() {
           status={status}
           settings={settings}
           busy={busy}
+          smartPauseBusy={smartPauseBusy}
           testing={testing}
           ghostBusy={ghost.busy}
           onToggleConnection={handleToggleConnection}
