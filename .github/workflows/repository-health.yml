@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '17 3 * * 0'
   workflow_dispatch:
 
 concurrency:
@@ -29,27 +31,37 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s README.md
-          test -s SECURITY.md
-          test -s CONTRIBUTING.md
-          test -s LICENSE
-          test -s assets/baryovpn-hero.png
-          test -s .github/ISSUE_TEMPLATE/config.yml
-          test -s .github/ISSUE_TEMPLATE/bug_report.yml
-          test -s .github/ISSUE_TEMPLATE/feature_request.yml
-          test -s .github/pull_request_template.md
-          test -s .github/release.yml
+          required=(
+            README.md
+            SECURITY.md
+            CONTRIBUTING.md
+            LICENSE
+            assets/baryovpn-hero.png
+            .github/ISSUE_TEMPLATE/config.yml
+            .github/ISSUE_TEMPLATE/bug_report.yml
+            .github/ISSUE_TEMPLATE/feature_request.yml
+            .github/pull_request_template.md
+            .github/release.yml
+          )
+          for file in "${required[@]}"; do
+            test -s "$file"
+            echo "OK $file"
+          done
 
       - name: Validate release references
         shell: bash
         run: |
           set -euo pipefail
-          grep -q 'releases/latest' README.md
-          grep -q 'v2.43.39' README.md
-          grep -q 'arm64-v8a' README.md
-          grep -q 'armeabi-v7a' README.md
-          grep -q 'x86_64' README.md
-          grep -q 'x86' README.md
+          for reference in \
+            'releases/latest' \
+            'v2.43.39' \
+            'arm64-v8a' \
+            'armeabi-v7a' \
+            'x86_64' \
+            'x86'; do
+            grep -q "$reference" README.md
+            echo "OK README reference: $reference"
+          done
 
       - name: Validate YAML syntax
         shell: bash
@@ -63,31 +75,66 @@ jobs:
           grep -q '^## Privacy and security' README.md
           grep -q '^# Security policy' SECURITY.md
           grep -q '^# Contributing to BaryoVPN' CONTRIBUTING.md
+          echo 'Markdown headings are present.'
 
-  release-integrity:
-    name: Verify latest release assets
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Publish documentation summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '## Documentation health'
+            echo ''
+            echo '- Required files: checked'
+            echo '- Release references: checked'
+            echo '- YAML syntax: checked'
+            echo '- Markdown essentials: checked'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  dependency-review:
+    name: Review dependency changes
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Verify signed APK asset set
+      - name: Scan changed dependencies
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  release-integrity:
+    name: Verify latest release assets
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query the latest public release
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           api="https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/latest"
-          release="$(curl --fail-with-body --silent --show-error \
-            --retry 3 \
+          curl --fail-with-body --silent --show-error --retry 3 \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            "$api")"
+            "$api" > release.json
 
-          test "$(jq -r '.draft' <<<"$release")" = false
-          test "$(jq -r '.prerelease' <<<"$release")" = false
+          test "$(jq -r '.draft' release.json)" = false
+          test "$(jq -r '.prerelease' release.json)" = false
+          tag="$(jq -r '.tag_name' release.json)"
+          test -n "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Latest release: $tag"
 
-          apk_count="$(jq '[.assets[] | select(.name | endswith("-release.apk"))] | length' <<<"$release")"
+      - name: Verify complete APK matrix and checksums
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk_count="$(jq '[.assets[] | select(.name | endswith("-release.apk"))] | length' release.json)"
           test "$apk_count" -eq 5
 
           for pattern in \
@@ -96,8 +143,21 @@ jobs:
             'armeabi-v7a-release.apk' \
             'x86_64-release.apk' \
             'x86-release.apk'; do
-            jq -e --arg pattern "$pattern" '.assets[] | select(.name | endswith($pattern)) | select(.size > 0)' <<<"$release" >/dev/null
+            jq -e --arg pattern "$pattern" \
+              '.assets[] | select(.name | endswith($pattern)) | select(.size > 0)' \
+              release.json >/dev/null
+            echo "OK APK asset: $pattern"
           done
 
-          jq -e '.assets[] | select(.name | endswith("SHA256SUMS.txt")) | select(.size > 0)' <<<"$release" >/dev/null
-          echo "Latest release asset set is complete: $(jq -r '.tag_name' <<<"$release")"
+          jq -e '.assets[] | select(.name | endswith("SHA256SUMS.txt")) | select(.size > 0)' \
+            release.json >/dev/null
+          echo "OK checksum manifest"
+
+          {
+            echo '## Release integrity'
+            echo ''
+            echo "- Latest release: $RELEASE_TAG"
+            echo '- Release status: published, not draft, not prerelease'
+            echo '- APK matrix: 5 non-empty release APKs'
+            echo '- Checksum manifest: present'
+          } >> "$GITHUB_STEP_SUMMARY"
