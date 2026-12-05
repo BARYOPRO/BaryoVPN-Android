@@ -210,4 +210,14 @@ describe("source contracts for the UI-side causes", () => {
       /selectedIdRef\.current = id;\s*setSelectedId\(id\)/,
     );
   });
+
+  it("keeps large profile lists virtualized and responsive while scrolling", () => {
+    const servers = source("app/(tabs)/servers.tsx");
+    expect(servers).toContain("const PingRing = memo(function PingRing");
+    expect(servers).toContain("initialNumToRender={10}");
+    expect(servers).toContain("maxToRenderPerBatch={10}");
+    expect(servers).toContain("updateCellsBatchingPeriod={16}");
+    expect(servers).toContain("windowSize={7}");
+    expect(servers).toContain("removeClippedSubviews");
+  });
 });

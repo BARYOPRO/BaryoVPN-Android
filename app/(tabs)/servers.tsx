@@ -1,7 +1,7 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -107,7 +107,7 @@ function summarizeProfiles(profiles: ServerProfile[]) {
   return { total: profiles.length, responding: measured.length, best };
 }
 
-function PingRing({
+const PingRing = memo(function PingRing({
   value,
   failed,
   color,
@@ -153,7 +153,7 @@ function PingRing({
       </Text>
     </View>
   );
-}
+});
 
 export default function ServersScreen() {
   const colors = useColors();
@@ -896,10 +896,12 @@ export default function ServersScreen() {
           styles.content,
           { paddingBottom: tabContentPadding },
         ]}
-        initialNumToRender={8}
-        maxToRenderPerBatch={6}
-        updateCellsBatchingPeriod={70}
-        windowSize={5}
+        // A shorter batch interval prevents visible stalls during fast flings
+        // while the larger window keeps the next viewport ready on long lists.
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        updateCellsBatchingPeriod={16}
+        windowSize={7}
         removeClippedSubviews
         ListHeaderComponent={
           <>
