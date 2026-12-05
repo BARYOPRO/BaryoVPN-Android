@@ -1,9 +1,9 @@
 BaryoVPN Android public source manifest
-Version: 2.43.43
-Android versionCode: 430
-Android versionName: 2.43.43
-Release tag: v2.43.43
-Release date: 2026-12-04
+Version: 2.43.44
+Android versionCode: 431
+Android versionName: 2.43.44
+Release tag: v2.43.44
+Release date: 2026-12-06
 
 Public source inventory
 - Tracked public files: 375
