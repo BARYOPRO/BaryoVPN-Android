@@ -94,6 +94,7 @@ import type {
 } from "./types";
 import { DEFAULT_SETTINGS, EMPTY_STATUS } from "./types";
 import { normalizePingExpectedStatus, normalizePingUrl } from "./ping";
+import { resolvePingRoute } from "./ping-routing";
 import { withReliabilityTimeout } from "./reliability";
 import type { TransportEditorState } from "./transport-editor";
 import { normalizeAppPackages, validateAppRouting } from "./app-routing";
@@ -1560,10 +1561,23 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
   const test = useCallback(
     async (profile: ServerProfile) => {
       if (Platform.OS !== "android")
-        throw new Error("Server tests run in an Android development build.");
-      const isActiveSession = status.state === "connected";
+        throw new Error("Server tests run on an Android development build.");
+      // Use the latest lifecycle snapshot, not the render-time closure. Native
+      // teardown can begin between two bridge polls; the old code then routed
+      // that stale snapshot into pingActiveAsync and surfaced an exception.
+      const route = resolvePingRoute(
+        statusRef.current.state,
+        selectedIdRef.current,
+        profile.id,
+      );
+      if (route === "blocked") {
+        throw new Error(
+          "The VPN is changing state. Wait for it to finish, then test the server again.",
+        );
+      }
+      const isActiveSession = route === "active";
       const activeSessionGeneration = connectionGeneration.current;
-      const activeTrafficSessionId = status.trafficSessionId;
+      const activeTrafficSessionId = statusRef.current.trafficSessionId;
       let config: string | undefined;
       if (!isActiveSession) {
         const storedOutbound = await getSecureOutbound(profile.id);
@@ -1629,6 +1643,7 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
       } catch {
         throw new Error("The native ping returned an invalid response.");
       }
+      if (!probe.success && probe.error) throw new Error(probe.error);
       const ping =
         probe.success && typeof probe.data?.delay === "number"
           ? probe.data.delay
@@ -1643,7 +1658,7 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
       );
       return ping;
     },
-    [settings, status.state, status.trafficSessionId],
+    [settings],
   );
 
   // Adaptive latency is deliberately connection-start-only. It never owns a

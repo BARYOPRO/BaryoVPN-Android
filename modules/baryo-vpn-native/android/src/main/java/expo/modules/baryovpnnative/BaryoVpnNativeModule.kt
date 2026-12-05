@@ -352,7 +352,16 @@ class BaryoVpnNativeModule : Module() {
     }
 
     AsyncFunction("pingActiveAsync") { url: String, expectedStatus: Int, timeoutSeconds: Int, mode: String? ->
-      if (VpnRuntime.snapshot()["state"] != "connected") throw IllegalStateException("The active VPN session is not connected")
+      // JS and native teardown can cross between the preflight check and this
+      // function. Return the probe contract instead of rejecting the Expo
+      // Promise with an uncaught lifecycle exception.
+      if (VpnRuntime.snapshot()["state"] != "connected") {
+        return@AsyncFunction JSONObject()
+          .put("success", false)
+          .put("data", JSONObject())
+          .put("error", "The active VPN session ended before the test started")
+          .toString()
+      }
       val timeout = timeoutSeconds.coerceIn(2, 30) * 1000
       val pingToken = ConnectivityProbe.beginCancellationToken()
       val result = JSONObject()

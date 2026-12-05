@@ -183,11 +183,15 @@ describe("Android VPN background lifecycle contract", () => {
     const provider = read("lib/vpn/VpnProvider.tsx");
     const dashboard = read("components/dashboard-view.tsx");
     expect(runtime).toContain("TRAFFIC_SAMPLE_STALE_MS = 4_500L");
-    expect(service).toContain("trafficIntervalMs = if (lowPowerMode) 1500L else 1000L");
+    expect(service).toContain(
+      "trafficIntervalMs = if (lowPowerMode) 1500L else 1000L",
+    );
     expect(service).toContain("Thread.sleep(250L)");
     expect(provider).toContain("live ? 1000 : 2500");
-    expect(dashboard).toContain('const telemetryLabel = trafficRateLive');
-    expect(dashboard).toContain('accessibilityLabel={`Traffic telemetry ${telemetryLabel.toLowerCase()}`}');
+    expect(dashboard).toContain("const telemetryLabel = trafficRateLive");
+    expect(dashboard).toContain(
+      "accessibilityLabel={`Traffic telemetry ${telemetryLabel.toLowerCase()}`}",
+    );
   });
 
   it("recovers the active runtime after a transient Wi-Fi/mobile network switch", () => {
@@ -332,7 +336,9 @@ describe("Android VPN background lifecycle contract", () => {
     expect(smartPauseProvider).toContain("canScheduleExactAlarmsAsync");
     expect(smartPauseProvider).toContain("openScheduleExactAlarmSettingsAsync");
     expect(smartPauseProvider).toContain("configureSmartPauseAsync");
-    expect(smartPauseProvider).toContain("if (smartPauseOperation.current) return");
+    expect(smartPauseProvider).toContain(
+      "if (smartPauseOperation.current) return",
+    );
     expect(smartPauseProvider).not.toContain("await disconnect()");
   });
 
@@ -518,6 +524,19 @@ describe("Android VPN background lifecycle contract", () => {
     expect(nativeModule).toContain('if (tag == "http-in")');
     expect(nativeModule).toContain("java.net.ServerSocket(0)");
     expect(nativeModule).toContain('AsyncFunction("pingActiveAsync")');
+    expect(nativeModule).toContain(
+      "The active VPN session ended before the test started",
+    );
+    expect(nativeModule).not.toContain(
+      'throw IllegalStateException("The active VPN session is not connected")',
+    );
+    expect(provider).toContain("resolvePingRoute(");
+    expect(provider).toContain("statusRef.current.state");
+    expect(provider).toContain("selectedIdRef.current");
+    expect(provider).toContain('if (route === "blocked")');
+    expect(provider).not.toContain(
+      'const isActiveSession = status.state === "connected"',
+    );
     expect(nativeModule).toContain(
       'VpnRuntime.snapshot()["state"] != "connected"',
     );
