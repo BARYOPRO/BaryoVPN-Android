@@ -341,7 +341,16 @@ function CollapsibleSection({
   const colors = useColors();
   const [open, setOpen] = useState(initialOpen);
   return (
-    <View style={[styles.innerSection, { borderColor: colors.border }]}>
+    <View
+      style={[
+        styles.innerSection,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          shadowColor: colors.primary,
+        },
+      ]}
+    >
       <Pressable
         onPress={() => setOpen((value) => !value)}
         accessibilityRole="button"
@@ -577,175 +586,174 @@ function ConnectionHealthSection({
   const colors = useColors();
   const { status } = useVpnRuntime();
   const router = useRouter();
-function formatRate(value: number) {
-  if (!Number.isFinite(value) || value < 0 || value > 1024 ** 5) return "—";
-  return value > 1024 * 1024
-    ? `${(value / (1024 * 1024)).toFixed(1)} MB/s`
-    : value > 1024
-      ? `${(value / 1024).toFixed(0)} KB/s`
-      : `${Math.round(value)} B/s`;
-}
+  function formatRate(value: number) {
+    if (!Number.isFinite(value) || value < 0 || value > 1024 ** 5) return "—";
+    return value > 1024 * 1024
+      ? `${(value / (1024 * 1024)).toFixed(1)} MB/s`
+      : value > 1024
+        ? `${(value / 1024).toFixed(0)} KB/s`
+        : `${Math.round(value)} B/s`;
+  }
 
-const healthState =
-  status.state === "connected"
-    ? "Healthy tunnel"
-    : status.state === "connecting"
-      ? "Establishing tunnel"
+  const healthState =
+    status.state === "connected"
+      ? "Healthy tunnel"
+      : status.state === "connecting"
+        ? "Establishing tunnel"
+        : status.state === "error"
+          ? "Needs attention"
+          : "Ready to connect";
+  const healthColor =
+    status.state === "connected"
+      ? colors.success
       : status.state === "error"
-        ? "Needs attention"
-        : "Ready to connect";
-const healthColor =
-  status.state === "connected"
-    ? colors.success
-    : status.state === "error"
-      ? colors.error
-      : colors.primary;
-return (
-  <>
-    <CollapsibleSection
-      number="1"
-      title="Connection Health Center"
-      icon="monitor-heart"
-    >
-      <View
-        style={[
-          styles.healthCenter,
-          { backgroundColor: colors.surface, borderColor: colors.border },
-        ]}
+        ? colors.error
+        : colors.primary;
+  return (
+    <>
+      <CollapsibleSection
+        number="1"
+        title="Connection Health Center"
+        icon="monitor-heart"
       >
-        <View style={styles.healthCenterTop}>
-          <View
-            style={[
-              styles.healthCenterIcon,
-              { backgroundColor: `${healthColor}18` },
-            ]}
-          >
-            <MaterialIcons
-              name={
-                status.state === "connected"
-                  ? "verified"
-                  : status.state === "error"
-                    ? "error-outline"
-                    : "monitor-heart"
-              }
-              size={22}
-              color={healthColor}
-            />
-          </View>
-          <View style={styles.healthCenterCopy}>
-            <Text
-              allowFontScaling={false}
-              style={[styles.healthCenterTitle, { color: colors.foreground }]}
-            >
-              Live tunnel intelligence
-            </Text>
-            <Text
-              allowFontScaling={false}
-              style={[styles.healthCenterSubtitle, { color: healthColor }]}
-            >
-              {healthState}
-              {status.profileName ? ` · ${status.profileName}` : ""}
-            </Text>
-          </View>
-          <View
-            style={[styles.healthDot, { backgroundColor: healthColor }]}
-          />
-        </View>
-        <View style={styles.healthMetrics}>
-          <View
-            style={[
-              styles.healthMetric,
-              { backgroundColor: `${colors.primary}09` },
-            ]}
-          >
-            <Text
-              allowFontScaling={false}
-              style={[styles.healthMetricValue, { color: colors.foreground }]}
-            >
-              {formatRate(status.downloadRate)}
-            </Text>
-            <Text
-              allowFontScaling={false}
-              style={[styles.healthMetricLabel, { color: colors.muted }]}
-            >
-              Download
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.healthMetric,
-              { backgroundColor: `${colors.primary}09` },
-            ]}
-          >
-            <Text
-              allowFontScaling={false}
-              style={[styles.healthMetricValue, { color: colors.foreground }]}
-            >
-              {formatRate(status.uploadRate)}
-            </Text>
-            <Text
-              allowFontScaling={false}
-              style={[styles.healthMetricLabel, { color: colors.muted }]}
-            >
-              Upload
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.healthMetric,
-              { backgroundColor: `${colors.primary}09` },
-            ]}
-          >
-            <Text
-              allowFontScaling={false}
-              style={[styles.healthMetricValue, { color: colors.foreground }]}
-            >
-              {autoConnectionRecovery ? "Auto" : "Manual"}
-            </Text>
-            <Text
-              allowFontScaling={false}
-              style={[styles.healthMetricLabel, { color: colors.muted }]}
-            >
-              Recovery
-            </Text>
-          </View>
-        </View>
-        <View style={[styles.healthGuard, { borderTopColor: colors.border }]}>
-          <MaterialIcons name="shield" size={16} color={colors.primary} />
-          <Text
-            allowFontScaling={false}
-            style={[styles.healthGuardText, { color: colors.muted }]}
-          >
-            The center monitors connection health without changing your
-            selected profile or restarting the tunnel.
-          </Text>
-        </View>
-        <Pressable
-          onPress={() => router.push("/(tabs)/activity" as never)}
-          style={({ pressed }) => [
-            styles.healthAction,
-            { backgroundColor: `${colors.primary}14` },
-            pressed && styles.pressed,
+        <View
+          style={[
+            styles.healthCenter,
+            { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
-          <MaterialIcons name="insights" size={16} color={colors.primary} />
-          <Text
-            allowFontScaling={false}
-            style={[styles.healthActionText, { color: colors.primary }]}
+          <View style={styles.healthCenterTop}>
+            <View
+              style={[
+                styles.healthCenterIcon,
+                { backgroundColor: `${healthColor}18` },
+              ]}
+            >
+              <MaterialIcons
+                name={
+                  status.state === "connected"
+                    ? "verified"
+                    : status.state === "error"
+                      ? "error-outline"
+                      : "monitor-heart"
+                }
+                size={22}
+                color={healthColor}
+              />
+            </View>
+            <View style={styles.healthCenterCopy}>
+              <Text
+                allowFontScaling={false}
+                style={[styles.healthCenterTitle, { color: colors.foreground }]}
+              >
+                Live tunnel intelligence
+              </Text>
+              <Text
+                allowFontScaling={false}
+                style={[styles.healthCenterSubtitle, { color: healthColor }]}
+              >
+                {healthState}
+                {status.profileName ? ` · ${status.profileName}` : ""}
+              </Text>
+            </View>
+            <View
+              style={[styles.healthDot, { backgroundColor: healthColor }]}
+            />
+          </View>
+          <View style={styles.healthMetrics}>
+            <View
+              style={[
+                styles.healthMetric,
+                { backgroundColor: `${colors.primary}09` },
+              ]}
+            >
+              <Text
+                allowFontScaling={false}
+                style={[styles.healthMetricValue, { color: colors.foreground }]}
+              >
+                {formatRate(status.downloadRate)}
+              </Text>
+              <Text
+                allowFontScaling={false}
+                style={[styles.healthMetricLabel, { color: colors.muted }]}
+              >
+                Download
+              </Text>
+            </View>
+            <View
+              style={[
+                styles.healthMetric,
+                { backgroundColor: `${colors.primary}09` },
+              ]}
+            >
+              <Text
+                allowFontScaling={false}
+                style={[styles.healthMetricValue, { color: colors.foreground }]}
+              >
+                {formatRate(status.uploadRate)}
+              </Text>
+              <Text
+                allowFontScaling={false}
+                style={[styles.healthMetricLabel, { color: colors.muted }]}
+              >
+                Upload
+              </Text>
+            </View>
+            <View
+              style={[
+                styles.healthMetric,
+                { backgroundColor: `${colors.primary}09` },
+              ]}
+            >
+              <Text
+                allowFontScaling={false}
+                style={[styles.healthMetricValue, { color: colors.foreground }]}
+              >
+                {autoConnectionRecovery ? "Auto" : "Manual"}
+              </Text>
+              <Text
+                allowFontScaling={false}
+                style={[styles.healthMetricLabel, { color: colors.muted }]}
+              >
+                Recovery
+              </Text>
+            </View>
+          </View>
+          <View style={[styles.healthGuard, { borderTopColor: colors.border }]}>
+            <MaterialIcons name="shield" size={16} color={colors.primary} />
+            <Text
+              allowFontScaling={false}
+              style={[styles.healthGuardText, { color: colors.muted }]}
+            >
+              The center monitors connection health without changing your
+              selected profile or restarting the tunnel.
+            </Text>
+          </View>
+          <Pressable
+            onPress={() => router.push("/(tabs)/activity" as never)}
+            style={({ pressed }) => [
+              styles.healthAction,
+              { backgroundColor: `${colors.primary}14` },
+              pressed && styles.pressed,
+            ]}
           >
-            Open connection activity
-          </Text>
-          <MaterialIcons
-            name="arrow-forward"
-            size={16}
-            color={colors.primary}
-          />
-        </Pressable>
-      </View>
-    </CollapsibleSection>
-  </>
-);
-
+            <MaterialIcons name="insights" size={16} color={colors.primary} />
+            <Text
+              allowFontScaling={false}
+              style={[styles.healthActionText, { color: colors.primary }]}
+            >
+              Open connection activity
+            </Text>
+            <MaterialIcons
+              name="arrow-forward"
+              size={16}
+              color={colors.primary}
+            />
+          </Pressable>
+        </View>
+      </CollapsibleSection>
+    </>
+  );
 }
 
 export default function SettingsScreen() {
@@ -2646,8 +2654,8 @@ export default function SettingsScreen() {
           style={[styles.groupHint, { color: colors.muted }]}
         >
           A dedicated web-browsing profile: faster DNS warm-up and parallel
-          lookups for pages, assets and multiple open tabs. It never forces
-          Mux and does not change Instagram or YouTube video transport.
+          lookups for pages, assets and multiple open tabs. It never forces Mux
+          and does not change Instagram or YouTube video transport.
         </Text>
         <View
           style={[
@@ -4076,6 +4084,7 @@ export default function SettingsScreen() {
       className="flex-1"
     >
       <ScrollView
+        style={[styles.scroll, { backgroundColor: colors.background }]}
         contentContainerStyle={[
           styles.content,
           { paddingBottom: tabContentPadding },
@@ -4088,6 +4097,22 @@ export default function SettingsScreen() {
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
+          <View
+            pointerEvents="none"
+            style={[
+              styles.heroGlow,
+              styles.heroGlowA,
+              { backgroundColor: `${colors.primary}28` },
+            ]}
+          />
+          <View
+            pointerEvents="none"
+            style={[
+              styles.heroGlow,
+              styles.heroGlowB,
+              { backgroundColor: `${colors.success}18` },
+            ]}
+          />
           <View style={styles.heroTopline}>
             <View
               style={[styles.heroIcon, { backgroundColor: colors.primary }]}
@@ -4099,7 +4124,7 @@ export default function SettingsScreen() {
                 allowFontScaling={false}
                 style={[styles.eyebrow, { color: colors.primary }]}
               >
-                BARYO CONTROL CENTER
+                BARYO · CONTROL CENTER
               </Text>
               <Text
                 allowFontScaling={false}
@@ -4111,7 +4136,10 @@ export default function SettingsScreen() {
             <View
               style={[
                 styles.livePill,
-                { backgroundColor: `${colors.success}18` },
+                {
+                  backgroundColor: `${colors.success}18`,
+                  borderColor: `${colors.success}38`,
+                },
               ]}
             >
               <View
@@ -4129,10 +4157,19 @@ export default function SettingsScreen() {
             allowFontScaling={false}
             style={[styles.subtitle, { color: colors.muted }]}
           >
-            A clear, organized workspace for routing, transport and recovery.
+            Fine-tune routing, transport and recovery from one calm workspace.
           </Text>
           <View style={styles.heroStats}>
-            <View style={styles.heroStat}>
+            <View
+              style={[
+                styles.heroStat,
+                styles.heroStatCard,
+                {
+                  backgroundColor: `${colors.primary}08`,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
               <Text
                 allowFontScaling={false}
                 style={[styles.heroStatValue, { color: colors.foreground }]}
@@ -4149,7 +4186,16 @@ export default function SettingsScreen() {
             <View
               style={[styles.heroDivider, { backgroundColor: colors.border }]}
             />
-            <View style={styles.heroStat}>
+            <View
+              style={[
+                styles.heroStat,
+                styles.heroStatCard,
+                {
+                  backgroundColor: `${colors.primary}08`,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
               <Text
                 allowFontScaling={false}
                 style={[styles.heroStatValue, { color: colors.foreground }]}
@@ -4305,13 +4351,18 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   noticeButtonText: { color: "#fff", fontSize: 12, fontWeight: "900" },
+  scroll: { flex: 1 },
   content: { padding: 18, paddingBottom: 148 },
   hero: {
     borderRadius: 26,
     borderWidth: StyleSheet.hairlineWidth,
     marginBottom: 16,
+    overflow: "hidden",
     padding: 17,
   },
+  heroGlow: { borderRadius: 999, position: "absolute" },
+  heroGlowA: { height: 170, right: -55, top: -92, width: 170 },
+  heroGlowB: { bottom: -110, height: 190, left: -80, width: 190 },
   heroTopline: { alignItems: "center", flexDirection: "row", gap: 11 },
   heroIcon: {
     alignItems: "center",
@@ -4339,6 +4390,12 @@ const styles = StyleSheet.create({
     paddingTop: 13,
   },
   heroStat: { flex: 1, minWidth: 0 },
+  heroStatCard: {
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+  },
   heroStatValue: {
     flexShrink: 1,
     fontSize: 11,
