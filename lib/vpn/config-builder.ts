@@ -176,7 +176,9 @@ export function buildXrayConfig(
       gatewayHttpPort < 1024 ||
       gatewayHttpPort > 65535
     )
-      throw new Error("Hotspot Gateway ports must be whole numbers from 1024 to 65535.");
+      throw new Error(
+        "Hotspot Gateway ports must be whole numbers from 1024 to 65535.",
+      );
     if (gatewaySocksPort === gatewayHttpPort)
       throw new Error("SOCKS5 and HTTP Gateway ports must be different.");
   }
@@ -184,7 +186,9 @@ export function buildXrayConfig(
     gatewayAuthRequested &&
     (!gatewayAuth?.username.trim() || !gatewayAuth.password)
   )
-    throw new Error("Hotspot Gateway authentication is enabled, but its credentials are missing.");
+    throw new Error(
+      "Hotspot Gateway authentication is enabled, but its credentials are missing.",
+    );
   const gatewayAccount = gatewayAuthRequested
     ? [{ user: gatewayAuth!.username.trim(), pass: gatewayAuth!.password }]
     : null;
@@ -273,30 +277,26 @@ export function buildXrayConfig(
         : transportNetwork === "mkcp"
           ? "kcp"
           : transportNetwork;
-  const webTurboTransport = ["tcp", "ws", "httpupgrade"].includes(
-    normalizedTransport,
-  );
-  const webTurboMux = webTurboEnabled && webTurboTransport;
-  // REALITY Vision requires a single native VLESS stream by default. Xray mux
-  // can make the initial Reality handshake look healthy while the first
-  // downstream HTTPS response is closed by the server. Automatic Web Turbo
-  // never enables Mux for Reality, but an explicit user Mux choice remains
-  // honored so advanced users can opt in knowingly.
+  // Web Turbo must never silently change the server's stream contract. Mux is
+  // an explicit advanced setting because many valid VLESS/VMess/Trojan servers
+  // accept a direct stream but do not tolerate Xray multiplexing reliably.
+  // Automatic Mux here previously made healthy profiles fail to connect or
+  // stall CDN video streams as soon as Web Turbo was enabled.
   const realityTransport = secureStream?.security === "reality";
   // Multiplexing is intentionally disabled for gRPC, XHTTP and KCP because
   // those transports already frame/stream traffic and mux can hurt stability.
   // Outline's standard Shadowsocks server does not speak Xray's private Mux
-  // framing. Web Turbo may enable Mux automatically, so force it off for
-  // dynamic ssconf keys and any explicitly prefixed Outline profile.
+  // framing, so force it off for dynamic ssconf keys and any explicitly
+  // prefixed Outline profile.
   const optimizedMux =
     iranAssist || outlineShadowsocks
       ? false
       : realityTransport
         ? settings.enableMux
-      : autoOptimize
-        ? (settings.enableMux || webTurboMux) &&
-          ["tcp", "ws", "httpupgrade"].includes(normalizedTransport)
-        : settings.enableMux || webTurboMux;
+        : autoOptimize
+          ? settings.enableMux &&
+            ["tcp", "ws", "httpupgrade"].includes(normalizedTransport)
+          : settings.enableMux;
   const muxConcurrency =
     webTurboMode === "maximum"
       ? Math.min(128, Math.max(16, settings.muxConcurrency))

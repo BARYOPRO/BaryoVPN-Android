@@ -2393,6 +2393,11 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
         routingPatchRequested &&
         (next.appRoutingMode !== settings.appRoutingMode ||
           !sameAppPackageSet(next.appPackages, settings.appPackages));
+      // Web Turbo changes the generated Xray DNS/routing policy. Apply it to an
+      // already-connected tunnel through the same serialized stop/start path
+      // used by routing and privacy changes, rather than leaving the UI and
+      // active runtime on different policies.
+      const webTurboChanged = next.webTurboMode !== settings.webTurboMode;
       // Privacy overlays change the effective Xray config and Android TUN
       // policy just like app routing does. Persisting them without rebuilding
       // an active runtime leaves the old tunnel alive while the UI shows the
@@ -2513,7 +2518,7 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
       // therefore leaves an already-connected VPN on the old policy. Rebuild
       // only for a real effective change, and roll back on failure.
       const shouldReapplyRuntimePolicy =
-        (routingChanged || effectivePrivacyChanged) &&
+        (routingChanged || effectivePrivacyChanged || webTurboChanged) &&
         Platform.OS === "android" &&
         next.mode === "vpn" &&
         statusRef.current.state === "connected" &&

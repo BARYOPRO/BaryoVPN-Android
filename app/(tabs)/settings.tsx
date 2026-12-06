@@ -2645,9 +2645,9 @@ export default function SettingsScreen() {
           allowFontScaling={false}
           style={[styles.groupHint, { color: colors.muted }]}
         >
-          A dedicated web-browsing profile: faster DNS warm-up, parallel lookups
-          and optimized multiplexing for pages, assets and multiple open tabs.
-          It does not change Instagram video transport.
+          A dedicated web-browsing profile: faster DNS warm-up and parallel
+          lookups for pages, assets and multiple open tabs. It never forces
+          Mux and does not change Instagram or YouTube video transport.
         </Text>
         <View
           style={[
@@ -2711,9 +2711,10 @@ export default function SettingsScreen() {
             allowFontScaling={false}
             style={[styles.insetHint, { color: colors.muted }]}
           >
-            Balanced is recommended. Maximum raises Mux concurrency for
-            supported TCP-based transports; it never disables certificate
-            validation or leak protection.
+            Balanced is recommended. Maximum increases resolver and connection
+            scheduling aggressiveness without changing the server transport or
+            forcing Mux. Mux remains an explicit advanced setting; certificate
+            validation and leak protection are never disabled.
           </Text>
         </View>
       </CollapsibleSection>

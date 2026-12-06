@@ -2212,7 +2212,7 @@ describe("DNS, IPv6 and TLS security controls", () => {
     expect(secure.dns.servers[0]).toBe("tls://dns.example.com:853");
   });
 });
-it("enables Web Turbo without changing the TCP-first video policy", () => {
+it("enables Web Turbo without implicit Mux or changing the TCP-first video policy", () => {
   const web = JSON.parse(
     buildXrayConfig(
       profile,
@@ -2229,7 +2229,7 @@ it("enables Web Turbo without changing the TCP-first video policy", () => {
   );
   expect(web.dns.disableCache).toBe(false);
   expect(web.dns.enableParallelQuery).toBe(true);
-  expect(web.outbounds[0].mux).toEqual({ enabled: true, concurrency: 16 });
+  expect(web.outbounds[0].mux).toEqual({ enabled: false });
   expect(
     web.routing.rules.some(
       (rule: { ruleTag?: string }) => rule.ruleTag === "video-udp-proxy",
@@ -2240,6 +2240,17 @@ it("enables Web Turbo without changing the TCP-first video policy", () => {
       (rule: { ruleTag?: string }) => rule.ruleTag === "video-tcp-fallback",
     ),
   ).toBe(true);
+});
+
+it("preserves explicit Mux while Web Turbo is enabled", () => {
+  const web = JSON.parse(
+    buildXrayConfig(
+      profile,
+      { tag: "proxy", protocol: "vless", settings: { vnext: [] } },
+      { ...settings, webTurboMode: "maximum", enableMux: true },
+    ),
+  );
+  expect(web.outbounds[0].mux).toEqual({ enabled: true, concurrency: 16 });
 });
 
 describe("Outline dynamic access keys", () => {

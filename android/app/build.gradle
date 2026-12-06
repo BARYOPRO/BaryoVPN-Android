@@ -95,8 +95,8 @@ def baryoReleaseStorePassword = System.getenv("BARYO_RELEASE_STORE_PASSWORD")
 def baryoReleaseKeyAlias = System.getenv("BARYO_RELEASE_KEY_ALIAS")
 def baryoReleaseKeyPassword = System.getenv("BARYO_RELEASE_KEY_PASSWORD")
 
-def releaseVersionCode = 433
-def releaseVersionName = "2.43.46"
+def releaseVersionCode = 434
+def releaseVersionName = "2.43.47"
 
 android {
     ndkVersion = rootProject.ext.ndkVersion
