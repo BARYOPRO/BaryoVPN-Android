@@ -211,6 +211,16 @@ describe("source contracts for the UI-side causes", () => {
     );
   });
 
+  it("keeps tab taps synchronous and avoids the broad VPN context on Servers", () => {
+    const servers = source("app/(tabs)/servers.tsx");
+    const provider = source("lib/vpn/VpnProvider.tsx");
+    expect(servers).toContain("useVpnServers");
+    expect(servers).toContain("const handleTabPress = useCallback");
+    expect(servers).toContain("setActiveTab((current) =>");
+    expect(provider).toContain("const VpnServersContext");
+    expect(provider).toContain("export function useVpnServers()");
+  });
+
   it("keeps large profile lists virtualized and responsive while scrolling", () => {
     const servers = source("app/(tabs)/servers.tsx");
     expect(servers).toContain("const PingRing = memo(function PingRing");

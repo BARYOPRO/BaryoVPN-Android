@@ -1,7 +1,7 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -23,7 +23,7 @@ import { ScreenContainer } from "@/components/screen-container";
 import { useTabContentPadding } from "@/components/tab-content-inset";
 import { useColors } from "@/hooks/use-colors";
 import { useColorScheme } from "@/hooks/use-color-scheme";
-import { useVpn, useVpnConnectionState } from "@/lib/vpn/VpnProvider";
+import { useVpnConnectionState, useVpnServers } from "@/lib/vpn/VpnProvider";
 import {
   indexProfiles,
   resolveActiveTabKey,
@@ -63,7 +63,6 @@ function formatBytes(value: number) {
   );
   return `${(value / 1024 ** index).toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 }
-
 
 function responseLoad(profile: ServerProfile) {
   if (profile.lastPingError)
@@ -127,8 +126,19 @@ const PingRing = memo(function PingRing({
       ? 0
       : Math.max(0.08, 1 - Math.min(value, 800) / 800);
   return (
-    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
-      <Svg width={size} height={size} style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}>
+    <View
+      style={{
+        width: size,
+        height: size,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Svg
+        width={size}
+        height={size}
+        style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}
+      >
         <Circle
           cx={size / 2}
           cy={size / 2}
@@ -176,7 +186,7 @@ export default function ServersScreen() {
     refreshSubscription,
     removeSubscription,
     markProfileSeen,
-  } = useVpn();
+  } = useVpnServers();
   const status = useVpnConnectionState();
   // No tab parameter means “follow the selected profile”. Defaulting to
   // Manual here made dashboard navigation hide a selected subscription.
@@ -200,6 +210,9 @@ export default function ServersScreen() {
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const synchronizedConnectedTab = useRef(false);
+  const handleTabPress = useCallback((key: string) => {
+    setActiveTab((current) => (current === key ? current : key));
+  }, []);
   const profileIndex = useMemo(() => indexProfiles(profiles), [profiles]);
 
   useEffect(() => {
@@ -928,11 +941,18 @@ export default function ServersScreen() {
                     onPress={() => router.push("/argo" as never)}
                     style={({ pressed }) => [
                       sx.actionCircle,
-                      { backgroundColor: colors.background, borderColor: colors.border },
+                      {
+                        backgroundColor: colors.background,
+                        borderColor: colors.border,
+                      },
                       pressed && styles.pressed,
                     ]}
                   >
-                    <MaterialIcons name="cloud-queue" size={19} color={colors.primary} />
+                    <MaterialIcons
+                      name="cloud-queue"
+                      size={19}
+                      color={colors.primary}
+                    />
                   </Pressable>
                   <Pressable
                     accessibilityLabel="Add subscription"
@@ -944,11 +964,18 @@ export default function ServersScreen() {
                     onPress={() => router.push("/subscription" as never)}
                     style={({ pressed }) => [
                       sx.actionCircle,
-                      { backgroundColor: colors.background, borderColor: colors.border },
+                      {
+                        backgroundColor: colors.background,
+                        borderColor: colors.border,
+                      },
                       pressed && styles.pressed,
                     ]}
                   >
-                    <MaterialIcons name="link" size={19} color={colors.primary} />
+                    <MaterialIcons
+                      name="link"
+                      size={19}
+                      color={colors.primary}
+                    />
                   </Pressable>
                   <Pressable
                     accessibilityLabel="Select profiles for bulk actions"
@@ -959,7 +986,9 @@ export default function ServersScreen() {
                         backgroundColor: selectionMode
                           ? colors.primary
                           : colors.background,
-                        borderColor: selectionMode ? colors.primary : colors.border,
+                        borderColor: selectionMode
+                          ? colors.primary
+                          : colors.border,
                       },
                       pressed && styles.pressed,
                     ]}
@@ -985,21 +1014,46 @@ export default function ServersScreen() {
               </View>
               <View style={sx.statRow}>
                 {[
-                  { icon: "dns", label: "Profiles", value: String(profileSummary.total) },
-                  { icon: "wifi-tethering", label: "Responding", value: String(profileSummary.responding) },
+                  {
+                    icon: "dns",
+                    label: "Profiles",
+                    value: String(profileSummary.total),
+                  },
+                  {
+                    icon: "wifi-tethering",
+                    label: "Responding",
+                    value: String(profileSummary.responding),
+                  },
                   {
                     icon: "bolt",
                     label: "Best ping",
-                    value: profileSummary.best !== undefined ? `${profileSummary.best} ms` : "—",
+                    value:
+                      profileSummary.best !== undefined
+                        ? `${profileSummary.best} ms`
+                        : "—",
                   },
                 ].map((stat) => (
                   <View
                     key={stat.label}
-                    style={[sx.statTile, { backgroundColor: colors.background, borderColor: colors.border }]}
+                    style={[
+                      sx.statTile,
+                      {
+                        backgroundColor: colors.background,
+                        borderColor: colors.border,
+                      },
+                    ]}
                   >
-                    <MaterialIcons name={stat.icon as never} size={16} color={colors.primary} />
-                    <Text style={[sx.statValue, { color: colors.foreground }]}>{stat.value}</Text>
-                    <Text style={[sx.statLabel, { color: colors.muted }]}>{stat.label}</Text>
+                    <MaterialIcons
+                      name={stat.icon as never}
+                      size={16}
+                      color={colors.primary}
+                    />
+                    <Text style={[sx.statValue, { color: colors.foreground }]}>
+                      {stat.value}
+                    </Text>
+                    <Text style={[sx.statLabel, { color: colors.muted }]}>
+                      {stat.label}
+                    </Text>
                   </View>
                 ))}
               </View>
@@ -1008,25 +1062,43 @@ export default function ServersScreen() {
               <View
                 style={[
                   styles.selectionBar,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  },
                 ]}
               >
                 <View style={styles.selectionHeader}>
                   <View style={styles.selectionSummary}>
-                    <Text style={[styles.selectionCount, { color: colors.foreground }]}>
+                    <Text
+                      style={[
+                        styles.selectionCount,
+                        { color: colors.foreground },
+                      ]}
+                    >
                       {selectedIds.size} selected
                     </Text>
-                    <Text style={[styles.selectionScope, { color: colors.muted }]}>
-                      in {currentTab?.title ?? "this section"} · tap a row to select
+                    <Text
+                      style={[styles.selectionScope, { color: colors.muted }]}
+                    >
+                      in {currentTab?.title ?? "this section"} · tap a row to
+                      select
                     </Text>
                   </View>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Close bulk selection"
                     onPress={clearSelection}
-                    style={[styles.selectionClose, { borderColor: colors.border }]}
+                    style={[
+                      styles.selectionClose,
+                      { borderColor: colors.border },
+                    ]}
                   >
-                    <MaterialIcons name="close" size={18} color={colors.foreground} />
+                    <MaterialIcons
+                      name="close"
+                      size={18}
+                      color={colors.foreground}
+                    />
                   </Pressable>
                 </View>
                 <View style={styles.selectionActions}>
@@ -1038,23 +1110,60 @@ export default function ServersScreen() {
                     style={[
                       styles.selectionActionButton,
                       {
-                        borderColor: selectedIds.size ? `${colors.primary}55` : colors.border,
-                        backgroundColor: selectedIds.size ? `${colors.primary}0D` : "transparent",
+                        borderColor: selectedIds.size
+                          ? `${colors.primary}55`
+                          : colors.border,
+                        backgroundColor: selectedIds.size
+                          ? `${colors.primary}0D`
+                          : "transparent",
                       },
-                      (!selectedIds.size || pingProgress) && styles.disabledAction,
+                      (!selectedIds.size || pingProgress) &&
+                        styles.disabledAction,
                     ]}
                   >
-                    <MaterialIcons name="speed" size={17} color={selectedIds.size ? colors.primary : colors.muted} />
-                    <Text style={[styles.selectionActionText, { color: selectedIds.size ? colors.primary : colors.muted }]}>Test selected</Text>
+                    <MaterialIcons
+                      name="speed"
+                      size={17}
+                      color={selectedIds.size ? colors.primary : colors.muted}
+                    />
+                    <Text
+                      style={[
+                        styles.selectionActionText,
+                        {
+                          color: selectedIds.size
+                            ? colors.primary
+                            : colors.muted,
+                        },
+                      ]}
+                    >
+                      Test selected
+                    </Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Select all profiles in this section"
                     onPress={selectAllCurrent}
-                    style={[styles.selectionActionButton, { borderColor: colors.border, backgroundColor: `${colors.primary}0D` }]}
+                    style={[
+                      styles.selectionActionButton,
+                      {
+                        borderColor: colors.border,
+                        backgroundColor: `${colors.primary}0D`,
+                      },
+                    ]}
                   >
-                    <MaterialIcons name="select-all" size={17} color={colors.primary} />
-                    <Text style={[styles.selectionActionText, { color: colors.primary }]}>Select all</Text>
+                    <MaterialIcons
+                      name="select-all"
+                      size={17}
+                      color={colors.primary}
+                    />
+                    <Text
+                      style={[
+                        styles.selectionActionText,
+                        { color: colors.primary },
+                      ]}
+                    >
+                      Select all
+                    </Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
@@ -1064,14 +1173,31 @@ export default function ServersScreen() {
                     style={[
                       styles.selectionActionButton,
                       {
-                        borderColor: selectedIds.size ? `${colors.error}55` : colors.border,
-                        backgroundColor: selectedIds.size ? `${colors.error}0D` : "transparent",
+                        borderColor: selectedIds.size
+                          ? `${colors.error}55`
+                          : colors.border,
+                        backgroundColor: selectedIds.size
+                          ? `${colors.error}0D`
+                          : "transparent",
                       },
                       !selectedIds.size && styles.disabledAction,
                     ]}
                   >
-                    <MaterialIcons name="delete-outline" size={17} color={selectedIds.size ? colors.error : colors.muted} />
-                    <Text style={[styles.selectionActionText, { color: selectedIds.size ? colors.error : colors.muted }]}>Delete selected</Text>
+                    <MaterialIcons
+                      name="delete-outline"
+                      size={17}
+                      color={selectedIds.size ? colors.error : colors.muted}
+                    />
+                    <Text
+                      style={[
+                        styles.selectionActionText,
+                        {
+                          color: selectedIds.size ? colors.error : colors.muted,
+                        },
+                      ]}
+                    >
+                      Delete selected
+                    </Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
@@ -1081,14 +1207,35 @@ export default function ServersScreen() {
                     style={[
                       styles.selectionActionButton,
                       {
-                        borderColor: currentProfiles.length ? `${colors.error}55` : colors.border,
-                        backgroundColor: currentProfiles.length ? `${colors.error}0D` : "transparent",
+                        borderColor: currentProfiles.length
+                          ? `${colors.error}55`
+                          : colors.border,
+                        backgroundColor: currentProfiles.length
+                          ? `${colors.error}0D`
+                          : "transparent",
                       },
                       !currentProfiles.length && styles.disabledAction,
                     ]}
                   >
-                    <MaterialIcons name="delete-sweep" size={17} color={currentProfiles.length ? colors.error : colors.muted} />
-                    <Text style={[styles.selectionActionText, { color: currentProfiles.length ? colors.error : colors.muted }]}>Delete all</Text>
+                    <MaterialIcons
+                      name="delete-sweep"
+                      size={17}
+                      color={
+                        currentProfiles.length ? colors.error : colors.muted
+                      }
+                    />
+                    <Text
+                      style={[
+                        styles.selectionActionText,
+                        {
+                          color: currentProfiles.length
+                            ? colors.error
+                            : colors.muted,
+                        },
+                      ]}
+                    >
+                      Delete all
+                    </Text>
                   </Pressable>
                 </View>
               </View>
@@ -1099,64 +1246,177 @@ export default function ServersScreen() {
                   styles.usageCard,
                   {
                     backgroundColor: colors.surface,
-                    borderColor: usageComplete ? `${usageTone}66` : colors.border,
+                    borderColor: usageComplete
+                      ? `${usageTone}66`
+                      : colors.border,
                   },
                 ]}
               >
                 <View style={styles.usageHeader}>
-                  <View style={[styles.usageIcon, { backgroundColor: `${usageTone}18` }]}>
-                    <MaterialIcons name="data-usage" size={21} color={usageTone} />
+                  <View
+                    style={[
+                      styles.usageIcon,
+                      { backgroundColor: `${usageTone}18` },
+                    ]}
+                  >
+                    <MaterialIcons
+                      name="data-usage"
+                      size={21}
+                      color={usageTone}
+                    />
                   </View>
                   <View style={styles.usageCopy}>
-                    <Text style={[styles.usageEyebrow, { color: usageTone }]}>SUBSCRIPTION USAGE</Text>
-                    <Text numberOfLines={1} style={[styles.usageTitle, { color: colors.foreground }]}>
+                    <Text style={[styles.usageEyebrow, { color: usageTone }]}>
+                      SUBSCRIPTION USAGE
+                    </Text>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.usageTitle, { color: colors.foreground }]}
+                    >
                       {usageSource.name}
                     </Text>
-                    <Text style={[styles.usageSubtitle, { color: colors.muted }]}>
+                    <Text
+                      style={[styles.usageSubtitle, { color: colors.muted }]}
+                    >
                       {usageQuota
                         ? `${formatBytes(usageBytes)} used · ${formatBytes(usageRemaining)} remaining`
                         : "No usage metadata reported yet"}
                     </Text>
                   </View>
                   <View style={styles.usagePercentBlock}>
-                    <View style={[styles.usageStatusBadge, { backgroundColor: `${usageTone}18` }]}>
-                      <View style={[styles.usageStatusDot, { backgroundColor: usageTone }]} />
-                      <Text style={[styles.usageStatusText, { color: usageTone }]}>{usageState}</Text>
+                    <View
+                      style={[
+                        styles.usageStatusBadge,
+                        { backgroundColor: `${usageTone}18` },
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.usageStatusDot,
+                          { backgroundColor: usageTone },
+                        ]}
+                      />
+                      <Text
+                        style={[styles.usageStatusText, { color: usageTone }]}
+                      >
+                        {usageState}
+                      </Text>
                     </View>
                     <Text style={[styles.usagePercent, { color: usageTone }]}>
                       {usageQuota ? `${usagePercent.toFixed(0)}%` : "—"}
                     </Text>
-                    <Text style={[styles.usagePercentLabel, { color: colors.muted }]}>used</Text>
+                    <Text
+                      style={[
+                        styles.usagePercentLabel,
+                        { color: colors.muted },
+                      ]}
+                    >
+                      used
+                    </Text>
                   </View>
                 </View>
                 {usageQuota ? (
                   <>
-                    <View style={[styles.usageTrack, { backgroundColor: colors.border }]}>
-                      <View style={[styles.usageFill, { backgroundColor: usageTone, width: `${usagePercent}%` }]} />
+                    <View
+                      style={[
+                        styles.usageTrack,
+                        { backgroundColor: colors.border },
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.usageFill,
+                          {
+                            backgroundColor: usageTone,
+                            width: `${usagePercent}%`,
+                          },
+                        ]}
+                      />
                     </View>
                     <View style={styles.usageFooter}>
-                      <Text style={[styles.usageMeta, { color: colors.muted }]}>Plan: {formatBytes(usageQuota.totalBytes)}</Text>
-                      <Text style={[styles.usageMeta, { color: usageExpired ? colors.error : colors.muted }]}>
-                        {usageQuota.expireAt ? `Expires ${new Date(usageQuota.expireAt).toLocaleDateString()}` : "No expiry reported"}
+                      <Text style={[styles.usageMeta, { color: colors.muted }]}>
+                        Plan: {formatBytes(usageQuota.totalBytes)}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.usageMeta,
+                          { color: usageExpired ? colors.error : colors.muted },
+                        ]}
+                      >
+                        {usageQuota.expireAt
+                          ? `Expires ${new Date(usageQuota.expireAt).toLocaleDateString()}`
+                          : "No expiry reported"}
                       </Text>
                     </View>
                     <View style={styles.usageBreakdown}>
                       <View style={styles.usageBreakdownItem}>
-                        <View style={[styles.usageBreakdownDot, { backgroundColor: colors.success }]} />
-                        <Text style={[styles.usageBreakdownLabel, { color: colors.muted }]}>Download</Text>
-                        <Text style={[styles.usageBreakdownValue, { color: colors.foreground }]}>{formatBytes(usageQuota.downloadBytes)}</Text>
+                        <View
+                          style={[
+                            styles.usageBreakdownDot,
+                            { backgroundColor: colors.success },
+                          ]}
+                        />
+                        <Text
+                          style={[
+                            styles.usageBreakdownLabel,
+                            { color: colors.muted },
+                          ]}
+                        >
+                          Download
+                        </Text>
+                        <Text
+                          style={[
+                            styles.usageBreakdownValue,
+                            { color: colors.foreground },
+                          ]}
+                        >
+                          {formatBytes(usageQuota.downloadBytes)}
+                        </Text>
                       </View>
                       <View style={styles.usageBreakdownItem}>
-                        <View style={[styles.usageBreakdownDot, { backgroundColor: colors.warning }]} />
-                        <Text style={[styles.usageBreakdownLabel, { color: colors.muted }]}>Upload</Text>
-                        <Text style={[styles.usageBreakdownValue, { color: colors.foreground }]}>{formatBytes(usageQuota.uploadBytes)}</Text>
+                        <View
+                          style={[
+                            styles.usageBreakdownDot,
+                            { backgroundColor: colors.warning },
+                          ]}
+                        />
+                        <Text
+                          style={[
+                            styles.usageBreakdownLabel,
+                            { color: colors.muted },
+                          ]}
+                        >
+                          Upload
+                        </Text>
+                        <Text
+                          style={[
+                            styles.usageBreakdownValue,
+                            { color: colors.foreground },
+                          ]}
+                        >
+                          {formatBytes(usageQuota.uploadBytes)}
+                        </Text>
                       </View>
                     </View>
                   </>
                 ) : (
-                  <View style={[styles.usageEmpty, { backgroundColor: `${colors.warning}0D` }]}>
-                    <MaterialIcons name="info-outline" size={15} color={colors.warning} />
-                    <Text style={[styles.usageEmptyText, { color: colors.muted }]}>Refresh this subscription when your provider supports Subscription-Userinfo.</Text>
+                  <View
+                    style={[
+                      styles.usageEmpty,
+                      { backgroundColor: `${colors.warning}0D` },
+                    ]}
+                  >
+                    <MaterialIcons
+                      name="info-outline"
+                      size={15}
+                      color={colors.warning}
+                    />
+                    <Text
+                      style={[styles.usageEmptyText, { color: colors.muted }]}
+                    >
+                      Refresh this subscription when your provider supports
+                      Subscription-Userinfo.
+                    </Text>
                   </View>
                 )}
               </View>
@@ -1173,11 +1433,13 @@ export default function ServersScreen() {
                     key={item.key}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: active }}
-                    onPress={() => setActiveTab(item.key)}
+                    onPress={() => handleTabPress(item.key)}
                     style={({ pressed }) => [
                       sx.railCard,
                       {
-                        backgroundColor: active ? colors.primary : colors.surface,
+                        backgroundColor: active
+                          ? colors.primary
+                          : colors.surface,
                         borderColor: active ? colors.primary : colors.border,
                       },
                       pressed && styles.pressed,
@@ -1186,7 +1448,11 @@ export default function ServersScreen() {
                     <View
                       style={[
                         sx.railIcon,
-                        { backgroundColor: active ? "rgba(255,255,255,0.2)" : `${colors.primary}18` },
+                        {
+                          backgroundColor: active
+                            ? "rgba(255,255,255,0.2)"
+                            : `${colors.primary}18`,
+                        },
                       ]}
                     >
                       <MaterialIcons
@@ -1197,13 +1463,23 @@ export default function ServersScreen() {
                     </View>
                     <Text
                       numberOfLines={1}
-                      style={[sx.railTitle, { color: active ? "#fff" : colors.foreground }]}
+                      style={[
+                        sx.railTitle,
+                        { color: active ? "#fff" : colors.foreground },
+                      ]}
                     >
                       {item.title}
                     </Text>
                     <Text
                       numberOfLines={1}
-                      style={[sx.railSub, { color: active ? "rgba(255,255,255,0.82)" : colors.muted }]}
+                      style={[
+                        sx.railSub,
+                        {
+                          color: active
+                            ? "rgba(255,255,255,0.82)"
+                            : colors.muted,
+                        },
+                      ]}
                     >
                       {item.subtitle}
                     </Text>
@@ -1217,7 +1493,10 @@ export default function ServersScreen() {
                           const source = item.source;
                           if (source) setMenuSource(source);
                         }}
-                        style={({ pressed }) => [sx.railOptions, pressed && styles.pressed]}
+                        style={({ pressed }) => [
+                          sx.railOptions,
+                          pressed && styles.pressed,
+                        ]}
                       >
                         <MaterialIcons
                           name="more-horiz"
@@ -1235,12 +1514,21 @@ export default function ServersScreen() {
                 onPress={() => setProfilePickerOpen(true)}
                 style={({ pressed }) => [
                   sx.railMore,
-                  { borderColor: colors.border, backgroundColor: colors.surface },
+                  {
+                    borderColor: colors.border,
+                    backgroundColor: colors.surface,
+                  },
                   pressed && styles.pressed,
                 ]}
               >
-                <MaterialIcons name="grid-view" size={18} color={colors.primary} />
-                <Text style={[sx.railTitle, { color: colors.foreground }]}>All</Text>
+                <MaterialIcons
+                  name="grid-view"
+                  size={18}
+                  color={colors.primary}
+                />
+                <Text style={[sx.railTitle, { color: colors.foreground }]}>
+                  All
+                </Text>
               </Pressable>
             </ScrollView>
             <View style={{ height: 14 }} />
@@ -1315,7 +1603,7 @@ export default function ServersScreen() {
                           accessibilityRole="radio"
                           accessibilityState={{ selected: active }}
                           onPress={() => {
-                            setActiveTab(item.key);
+                            handleTabPress(item.key);
                             setProfilePickerOpen(false);
                           }}
                           style={({ pressed }) => [
@@ -1546,32 +1834,64 @@ export default function ServersScreen() {
                   disabled={Boolean(refreshingSubscriptionId)}
                   style={({ pressed }) => [
                     styles.refreshAction,
-                    { backgroundColor: `${colors.primary}12`, borderColor: `${colors.primary}28` },
+                    {
+                      backgroundColor: `${colors.primary}12`,
+                      borderColor: `${colors.primary}28`,
+                    },
                     pressed && styles.pressed,
                     refreshingSubscriptionId && styles.disabledAction,
                   ]}
                 >
-                  <MaterialIcons name={refreshingSubscriptionId ? "hourglass-top" : "sync"} size={17} color={colors.primary} />
-                  <Text style={[styles.refreshActionText, { color: colors.primary }]}>
+                  <MaterialIcons
+                    name={refreshingSubscriptionId ? "hourglass-top" : "sync"}
+                    size={17}
+                    color={colors.primary}
+                  />
+                  <Text
+                    style={[
+                      styles.refreshActionText,
+                      { color: colors.primary },
+                    ]}
+                  >
                     {refreshingSubscriptionId ? "Updating…" : "Update profiles"}
                   </Text>
                 </Pressable>
               ) : null}
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={pingProgress ? "Cancel ping all" : "Ping all profiles"}
-                onPress={() => (pingProgress ? cancelPingAll() : void pingAll())}
+                accessibilityLabel={
+                  pingProgress ? "Cancel ping all" : "Ping all profiles"
+                }
+                onPress={() =>
+                  pingProgress ? cancelPingAll() : void pingAll()
+                }
                 disabled={!pingProgress && !currentProfiles.length}
                 style={({ pressed }) => [
                   styles.pingAll,
-                  { backgroundColor: pingProgress ? `${colors.error}16` : `${colors.primary}16` },
+                  {
+                    backgroundColor: pingProgress
+                      ? `${colors.error}16`
+                      : `${colors.primary}16`,
+                  },
                   pressed && styles.pressed,
-                  (pingProgress || !currentProfiles.length) && styles.disabledAction,
+                  (pingProgress || !currentProfiles.length) &&
+                    styles.disabledAction,
                 ]}
               >
-                <MaterialIcons name={pingProgress ? "close" : "speed"} size={17} color={pingProgress ? colors.error : colors.primary} />
-                <Text style={[styles.pingAllText, { color: pingProgress ? colors.error : colors.primary }]}>
-                  {pingProgress ? `Cancel · ${pingProgress.done}/${pingProgress.total}` : "Ping all"}
+                <MaterialIcons
+                  name={pingProgress ? "close" : "speed"}
+                  size={17}
+                  color={pingProgress ? colors.error : colors.primary}
+                />
+                <Text
+                  style={[
+                    styles.pingAllText,
+                    { color: pingProgress ? colors.error : colors.primary },
+                  ]}
+                >
+                  {pingProgress
+                    ? `Cancel · ${pingProgress.done}/${pingProgress.total}`
+                    : "Ping all"}
                 </Text>
               </Pressable>
             </View>
@@ -1581,14 +1901,17 @@ export default function ServersScreen() {
           const selected = selectedIds.has(item.id);
           const active = selectedId === item.id;
           const highlighted = selected || active;
-          const ping = typeof item.lastPing === "number" ? item.lastPing : undefined;
+          const ping =
+            typeof item.lastPing === "number" ? item.lastPing : undefined;
           const failed = Boolean(item.lastPingError);
           const loadColor = semanticPingTone(ping, failed, scheme);
           const load = responseLoad(item);
           return (
             <Pressable
               accessibilityRole={selectionMode ? "checkbox" : "button"}
-              accessibilityState={selectionMode ? { checked: selected } : undefined}
+              accessibilityState={
+                selectionMode ? { checked: selected } : undefined
+              }
               onPress={() =>
                 selectionMode ? toggleSelected(item.id) : void choose(item)
               }
@@ -1607,7 +1930,12 @@ export default function ServersScreen() {
               ]}
             >
               <View style={sx.cardTop}>
-                <PingRing value={ping} failed={failed} color={loadColor} track={colors.border} />
+                <PingRing
+                  value={ping}
+                  failed={failed}
+                  color={loadColor}
+                  track={colors.border}
+                />
                 <View style={sx.cardCopy}>
                   <View style={sx.nameLine}>
                     <Text
@@ -1617,20 +1945,36 @@ export default function ServersScreen() {
                       {item.name}
                     </Text>
                     {item.isDefault ? (
-                      <MaterialIcons name="star" size={16} color={colors.primary} />
+                      <MaterialIcons
+                        name="star"
+                        size={16}
+                        color={colors.primary}
+                      />
                     ) : null}
                   </View>
-                  <Text style={[sx.meta, { color: colors.muted }]} numberOfLines={1}>
+                  <Text
+                    style={[sx.meta, { color: colors.muted }]}
+                    numberOfLines={1}
+                  >
                     {item.host}:{item.port}
                   </Text>
                   <View style={sx.chipRow}>
-                    <View style={[sx.chip, { backgroundColor: `${colors.primary}1C` }]}>
+                    <View
+                      style={[
+                        sx.chip,
+                        { backgroundColor: `${colors.primary}1C` },
+                      ]}
+                    >
                       <Text style={[sx.chipText, { color: colors.primary }]}>
                         {item.protocol.toUpperCase()}
                       </Text>
                     </View>
-                    <View style={[sx.chip, { backgroundColor: `${loadColor}1C` }]}>
-                      <Text style={[sx.chipText, { color: loadColor }]}>{load.label}</Text>
+                    <View
+                      style={[sx.chip, { backgroundColor: `${loadColor}1C` }]}
+                    >
+                      <Text style={[sx.chipText, { color: loadColor }]}>
+                        {load.label}
+                      </Text>
                     </View>
                     {item.changeState ? (
                       <View
@@ -1649,7 +1993,9 @@ export default function ServersScreen() {
                             sx.chipText,
                             {
                               color:
-                                item.changeState === "new" ? colors.success : colors.warning,
+                                item.changeState === "new"
+                                  ? colors.success
+                                  : colors.warning,
                             },
                           ]}
                         >
@@ -1658,9 +2004,20 @@ export default function ServersScreen() {
                       </View>
                     ) : null}
                     {item.protectedPolicy?.locked ? (
-                      <View style={[sx.chip, { backgroundColor: `${colors.primary}1C` }]}>
-                        <MaterialIcons name="lock" size={11} color={colors.primary} />
-                        <Text style={[sx.chipText, { color: colors.primary }]}>PROTECTED</Text>
+                      <View
+                        style={[
+                          sx.chip,
+                          { backgroundColor: `${colors.primary}1C` },
+                        ]}
+                      >
+                        <MaterialIcons
+                          name="lock"
+                          size={11}
+                          color={colors.primary}
+                        />
+                        <Text style={[sx.chipText, { color: colors.primary }]}>
+                          PROTECTED
+                        </Text>
                       </View>
                     ) : null}
                   </View>
@@ -1671,36 +2028,57 @@ export default function ServersScreen() {
                       sx.checkbox,
                       {
                         borderColor: selected ? colors.primary : colors.border,
-                        backgroundColor: selected ? colors.primary : "transparent",
+                        backgroundColor: selected
+                          ? colors.primary
+                          : "transparent",
                       },
                     ]}
                   >
-                    {selected ? <MaterialIcons name="check" size={15} color="#fff" /> : null}
+                    {selected ? (
+                      <MaterialIcons name="check" size={15} color="#fff" />
+                    ) : null}
                   </View>
                 ) : null}
               </View>
 
               {item.description ? (
-                <Text style={[sx.description, { color: colors.muted }]} numberOfLines={2}>
+                <Text
+                  style={[sx.description, { color: colors.muted }]}
+                  numberOfLines={2}
+                >
                   {item.description}
                 </Text>
               ) : null}
               {item.changeState === "updated" && item.changeReasons?.length ? (
-                <Text style={[sx.note, { color: colors.warning }]} numberOfLines={1}>
+                <Text
+                  style={[sx.note, { color: colors.warning }]}
+                  numberOfLines={1}
+                >
                   Changed:{" "}
                   {item.changeReasons
-                    .map((reason) => (reason === "technical" ? "connection settings" : reason))
+                    .map((reason) =>
+                      reason === "technical" ? "connection settings" : reason,
+                    )
                     .join(" · ")}
                 </Text>
               ) : null}
               {item.refreshStatus === "missing-from-latest" ? (
-                <Text style={[sx.note, { color: colors.warning }]} numberOfLines={2}>
+                <Text
+                  style={[sx.note, { color: colors.warning }]}
+                  numberOfLines={2}
+                >
                   Kept locally · missing from the latest provider response
                 </Text>
               ) : null}
 
               <View style={[sx.cardFooter, { borderTopColor: colors.border }]}>
-                <Text style={[sx.footerNote, { color: failed ? colors.error : colors.muted }]} numberOfLines={1}>
+                <Text
+                  style={[
+                    sx.footerNote,
+                    { color: failed ? colors.error : colors.muted },
+                  ]}
+                  numberOfLines={1}
+                >
                   {ping
                     ? `${ping} ms · HTTP ${item.lastPingStatus ?? "OK"}`
                     : failed
@@ -1723,7 +2101,11 @@ export default function ServersScreen() {
                       size={16}
                       color={colors.primary}
                     />
-                    <Text style={[sx.textButtonText, { color: colors.primary }]}>Test</Text>
+                    <Text
+                      style={[sx.textButtonText, { color: colors.primary }]}
+                    >
+                      Test
+                    </Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
@@ -1735,8 +2117,16 @@ export default function ServersScreen() {
                       pressed && styles.pressed,
                     ]}
                   >
-                    <MaterialIcons name="more-horiz" size={16} color={colors.foreground} />
-                    <Text style={[sx.textButtonText, { color: colors.foreground }]}>Options</Text>
+                    <MaterialIcons
+                      name="more-horiz"
+                      size={16}
+                      color={colors.foreground}
+                    />
+                    <Text
+                      style={[sx.textButtonText, { color: colors.foreground }]}
+                    >
+                      Options
+                    </Text>
                   </Pressable>
                 </View>
               </View>
@@ -1793,110 +2183,126 @@ export default function ServersScreen() {
                 "This source refreshes only when requested."}
             </Text>
             <View style={sx.menuGrid}>
-            <Pressable
-              onPress={() => {
-                const source = menuSource;
-                if (source) void showSubscriptionQr(source);
-              }}
-              style={styles.menuAction}
-            >
-              <MaterialIcons
-                name="qr-code-2"
-                size={19}
-                color={colors.primary}
-              />
-              <View style={styles.menuActionCopy}>
+              <Pressable
+                onPress={() => {
+                  const source = menuSource;
+                  if (source) void showSubscriptionQr(source);
+                }}
+                style={styles.menuAction}
+              >
+                <MaterialIcons
+                  name="qr-code-2"
+                  size={19}
+                  color={colors.primary}
+                />
+                <View style={styles.menuActionCopy}>
+                  <Text
+                    style={[
+                      styles.menuActionText,
+                      { color: colors.foreground },
+                    ]}
+                  >
+                    Share full subscription QR
+                  </Text>
+                  <Text
+                    style={[styles.menuActionHint, { color: colors.muted }]}
+                  >
+                    Transfer the provider link and all its profiles
+                  </Text>
+                </View>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  const source = menuSource;
+                  if (source) void shareSubscription(source);
+                }}
+                style={styles.menuAction}
+              >
+                <MaterialIcons name="share" size={19} color={colors.primary} />
+                <View style={styles.menuActionCopy}>
+                  <Text
+                    style={[
+                      styles.menuActionText,
+                      { color: colors.foreground },
+                    ]}
+                  >
+                    Share full subscription link
+                  </Text>
+                  <Text
+                    style={[styles.menuActionHint, { color: colors.muted }]}
+                  >
+                    Share the complete provider URL directly
+                  </Text>
+                </View>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  const source = menuSource;
+                  setMenuSource(null);
+                  if (source) void refresh(source);
+                }}
+                style={styles.menuAction}
+              >
+                <MaterialIcons
+                  name="refresh"
+                  size={19}
+                  color={colors.primary}
+                />
                 <Text
                   style={[styles.menuActionText, { color: colors.foreground }]}
                 >
-                  Share full subscription QR
+                  Refresh now
                 </Text>
-                <Text style={[styles.menuActionHint, { color: colors.muted }]}>
-                  Transfer the provider link and all its profiles
-                </Text>
-              </View>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                const source = menuSource;
-                if (source) void shareSubscription(source);
-              }}
-              style={styles.menuAction}
-            >
-              <MaterialIcons name="share" size={19} color={colors.primary} />
-              <View style={styles.menuActionCopy}>
-                <Text style={[styles.menuActionText, { color: colors.foreground }]}>
-                  Share full subscription link
-                </Text>
-                <Text style={[styles.menuActionHint, { color: colors.muted }]}>
-                  Share the complete provider URL directly
-                </Text>
-              </View>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                const source = menuSource;
-                setMenuSource(null);
-                if (source) void refresh(source);
-              }}
-              style={styles.menuAction}
-            >
-              <MaterialIcons name="refresh" size={19} color={colors.primary} />
-              <Text
-                style={[styles.menuActionText, { color: colors.foreground }]}
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  const source = menuSource;
+                  setMenuSource(null);
+                  if (source)
+                    router.push({
+                      pathname: "/subscription" as never,
+                      params: { id: source.id, returnTab: source.id },
+                    } as never);
+                }}
+                style={styles.menuAction}
               >
-                Refresh now
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                const source = menuSource;
-                setMenuSource(null);
-                if (source)
-                  router.push({
-                    pathname: "/subscription" as never,
-                    params: { id: source.id, returnTab: source.id },
-                  } as never);
-              }}
-              style={styles.menuAction}
-            >
-              <MaterialIcons name="edit" size={19} color={colors.primary} />
-              <Text
-                style={[styles.menuActionText, { color: colors.foreground }]}
-              >
+                <MaterialIcons name="edit" size={19} color={colors.primary} />
+                <Text
+                  style={[styles.menuActionText, { color: colors.foreground }]}
+                >
                   Edit subscription
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                const source = menuSource;
-                setMenuSource(null);
-                if (source)
-                  Alert.alert(
-                    "Delete subscription?",
-                    "All profiles from this source and its encrypted URL will be removed from this device.",
-                    [
-                      { text: "Cancel", style: "cancel" },
-                      {
-                        text: "Delete",
-                        style: "destructive",
-                        onPress: () => void removeSubscription(source.id),
-                      },
-                    ],
-                    { cancelable: true },
-                  );
-              }}
-              style={styles.menuAction}
-            >
-              <MaterialIcons
-                name="delete-outline"
-                size={19}
-                color={colors.error}
-              />
-              <Text style={[styles.menuActionText, { color: colors.error }]}>
-                Delete entire subscription
-              </Text>
-            </Pressable>
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  const source = menuSource;
+                  setMenuSource(null);
+                  if (source)
+                    Alert.alert(
+                      "Delete subscription?",
+                      "All profiles from this source and its encrypted URL will be removed from this device.",
+                      [
+                        { text: "Cancel", style: "cancel" },
+                        {
+                          text: "Delete",
+                          style: "destructive",
+                          onPress: () => void removeSubscription(source.id),
+                        },
+                      ],
+                      { cancelable: true },
+                    );
+                }}
+                style={styles.menuAction}
+              >
+                <MaterialIcons
+                  name="delete-outline"
+                  size={19}
+                  color={colors.error}
+                />
+                <Text style={[styles.menuActionText, { color: colors.error }]}>
+                  Delete entire subscription
+                </Text>
+              </Pressable>
             </View>
             <Pressable
               onPress={() => setMenuSource(null)}
@@ -1942,151 +2348,157 @@ export default function ServersScreen() {
                 : ""}
             </Text>
             <View style={sx.menuGrid}>
-            <Pressable
-              onPress={() => {
-                const profile = menuProfile;
-                setMenuProfile(null);
-                if (profile) void testProfile(profile);
-              }}
-              style={styles.menuAction}
-            >
-              <MaterialIcons name="speed" size={19} color={colors.primary} />
-              <Text
-                style={[styles.menuActionText, { color: colors.foreground }]}
-              >
-                Test connection
-              </Text>
-            </Pressable>
-            {menuProfile && !menuProfile.isDefault && (
               <Pressable
                 onPress={() => {
                   const profile = menuProfile;
                   setMenuProfile(null);
-                  if (profile) void makeDefault(profile.id);
+                  if (profile) void testProfile(profile);
                 }}
                 style={styles.menuAction}
               >
-                <MaterialIcons
-                  name="star-outline"
-                  size={19}
-                  color={colors.primary}
-                />
+                <MaterialIcons name="speed" size={19} color={colors.primary} />
                 <Text
                   style={[styles.menuActionText, { color: colors.foreground }]}
                 >
-                  Make default
+                  Test connection
                 </Text>
               </Pressable>
-            )}
-            {menuProfile && !menuProfile.sourceId && (
+              {menuProfile && !menuProfile.isDefault && (
+                <Pressable
+                  onPress={() => {
+                    const profile = menuProfile;
+                    setMenuProfile(null);
+                    if (profile) void makeDefault(profile.id);
+                  }}
+                  style={styles.menuAction}
+                >
+                  <MaterialIcons
+                    name="star-outline"
+                    size={19}
+                    color={colors.primary}
+                  />
+                  <Text
+                    style={[
+                      styles.menuActionText,
+                      { color: colors.foreground },
+                    ]}
+                  >
+                    Make default
+                  </Text>
+                </Pressable>
+              )}
+              {menuProfile && !menuProfile.sourceId && (
+                <Pressable
+                  onPress={() => {
+                    const profile = menuProfile;
+                    setMenuProfile(null);
+                    if (profile)
+                      void duplicateProfile(profile.id)
+                        .then((copy) =>
+                          setNotice({
+                            title: "Manual profile duplicated",
+                            tone: "success",
+                            message: `${copy.name} is ready for independent editing.`,
+                          }),
+                        )
+                        .catch((error) =>
+                          setNotice({
+                            title: "Duplicate failed",
+                            tone: "error",
+                            message:
+                              error instanceof Error
+                                ? error.message
+                                : "The manual profile could not be duplicated.",
+                          }),
+                        );
+                  }}
+                  style={styles.menuAction}
+                >
+                  <MaterialIcons
+                    name="content-copy"
+                    size={19}
+                    color={colors.primary}
+                  />
+                  <Text
+                    style={[
+                      styles.menuActionText,
+                      { color: colors.foreground },
+                    ]}
+                  >
+                    Duplicate manual profile
+                  </Text>
+                </Pressable>
+              )}
               <Pressable
                 onPress={() => {
                   const profile = menuProfile;
                   setMenuProfile(null);
                   if (profile)
-                    void duplicateProfile(profile.id)
-                      .then((copy) =>
-                        setNotice({
-                          title: "Manual profile duplicated",
-                          tone: "success",
-                          message: `${copy.name} is ready for independent editing.`,
-                        }),
-                      )
-                      .catch((error) =>
-                        setNotice({
-                          title: "Duplicate failed",
-                          tone: "error",
-                          message:
-                            error instanceof Error
-                              ? error.message
-                              : "The manual profile could not be duplicated.",
-                        }),
-                      );
+                    router.push({
+                      pathname: "/editor" as never,
+                      params: { id: profile.id },
+                    } as never);
+                }}
+                style={styles.menuAction}
+              >
+                <MaterialIcons name="edit" size={19} color={colors.primary} />
+                <Text
+                  style={[styles.menuActionText, { color: colors.foreground }]}
+                >
+                  Edit profile
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  const profile = menuProfile;
+                  setMenuProfile(null);
+                  if (profile) void removeProfile(profile.id);
                 }}
                 style={styles.menuAction}
               >
                 <MaterialIcons
-                  name="content-copy"
+                  name="delete-outline"
+                  size={19}
+                  color={colors.error}
+                />
+                <Text style={[styles.menuActionText, { color: colors.error }]}>
+                  Delete profile
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  const profile = menuProfile;
+                  setMenuProfile(null);
+                  if (profile) void shareProfile(profile);
+                }}
+                style={styles.menuAction}
+              >
+                <MaterialIcons name="share" size={19} color={colors.primary} />
+                <Text
+                  style={[styles.menuActionText, { color: colors.foreground }]}
+                >
+                  Share profile
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  const profile = menuProfile;
+                  setMenuProfile(null);
+                  if (profile) setQrProfile(profile);
+                }}
+                style={styles.menuAction}
+              >
+                <MaterialIcons
+                  name="qr-code-2"
                   size={19}
                   color={colors.primary}
                 />
                 <Text
                   style={[styles.menuActionText, { color: colors.foreground }]}
                 >
-                  Duplicate manual profile
+                  Share with QR code
                 </Text>
               </Pressable>
-            )}
-            <Pressable
-              onPress={() => {
-                const profile = menuProfile;
-                setMenuProfile(null);
-                if (profile)
-                  router.push({
-                    pathname: "/editor" as never,
-                    params: { id: profile.id },
-                  } as never);
-              }}
-              style={styles.menuAction}
-            >
-              <MaterialIcons name="edit" size={19} color={colors.primary} />
-              <Text
-                style={[styles.menuActionText, { color: colors.foreground }]}
-              >
-                Edit profile
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                const profile = menuProfile;
-                setMenuProfile(null);
-                if (profile) void removeProfile(profile.id);
-              }}
-              style={styles.menuAction}
-            >
-              <MaterialIcons
-                name="delete-outline"
-                size={19}
-                color={colors.error}
-              />
-              <Text style={[styles.menuActionText, { color: colors.error }]}>
-                Delete profile
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                const profile = menuProfile;
-                setMenuProfile(null);
-                if (profile) void shareProfile(profile);
-              }}
-              style={styles.menuAction}
-            >
-              <MaterialIcons name="share" size={19} color={colors.primary} />
-              <Text
-                style={[styles.menuActionText, { color: colors.foreground }]}
-              >
-                Share profile
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                const profile = menuProfile;
-                setMenuProfile(null);
-                if (profile) setQrProfile(profile);
-              }}
-              style={styles.menuAction}
-            >
-              <MaterialIcons
-                name="qr-code-2"
-                size={19}
-                color={colors.primary}
-              />
-              <Text
-                style={[styles.menuActionText, { color: colors.foreground }]}
-              >
-                Share with QR code
-              </Text>
-            </Pressable>
             </View>
             <Pressable
               onPress={() => setMenuProfile(null)}
@@ -2241,7 +2653,13 @@ export default function ServersScreen() {
                   }
                 />
               </View>
-              <Text style={[styles.menuTitle, styles.noticeTitle, { color: colors.foreground }]}>
+              <Text
+                style={[
+                  styles.menuTitle,
+                  styles.noticeTitle,
+                  { color: colors.foreground },
+                ]}
+              >
                 {notice?.title}
               </Text>
             </View>
@@ -2441,7 +2859,12 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     marginTop: 14,
   },
-  usageStateNoteText: { flex: 1, fontSize: 12, lineHeight: 17, fontWeight: "600" },
+  usageStateNoteText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: "600",
+  },
   usageEmpty: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -2675,7 +3098,11 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   profilePickerSheetCopy: { flex: 1, minWidth: 0 },
-  profilePickerSheetTitle: { fontSize: 18, fontWeight: "800", letterSpacing: -0.2 },
+  profilePickerSheetTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    letterSpacing: -0.2,
+  },
   profilePickerSheetSubtitle: { fontSize: 12, marginTop: 2 },
   profilePickerClose: {
     width: 38,
@@ -2788,7 +3215,12 @@ const sx = StyleSheet.create({
   },
   heroCopy: { flex: 1, minWidth: 0 },
   eyebrow: { fontSize: 11, fontWeight: "800", letterSpacing: 1.4 },
-  heroTitle: { fontSize: 26, fontWeight: "800", letterSpacing: -0.6, marginTop: 3 },
+  heroTitle: {
+    fontSize: 26,
+    fontWeight: "800",
+    letterSpacing: -0.6,
+    marginTop: 3,
+  },
   heroCaption: { fontSize: 11, marginTop: 3 },
   actions: { flexDirection: "row", alignItems: "center", gap: 8 },
   actionCircle: {
@@ -2819,7 +3251,12 @@ const sx = StyleSheet.create({
     padding: 14,
     gap: 4,
   },
-  statValue: { fontSize: 16, fontWeight: "800", letterSpacing: -0.2, marginTop: 5 },
+  statValue: {
+    fontSize: 16,
+    fontWeight: "800",
+    letterSpacing: -0.2,
+    marginTop: 5,
+  },
   statLabel: { fontSize: 11, fontWeight: "700", letterSpacing: 0.3 },
 
   rail: { gap: 10, paddingVertical: 4, paddingRight: 4 },

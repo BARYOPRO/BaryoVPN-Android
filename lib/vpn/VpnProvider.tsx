@@ -223,6 +223,27 @@ type VpnDnaContextValue = Pick<
   VpnContextValue,
   "profiles" | "selectedId" | "settings" | "activateDna" | "connectViaDna"
 >;
+type VpnServersContextValue = Pick<
+  VpnContextValue,
+  | "profiles"
+  | "subscriptions"
+  | "refreshingSubscriptionId"
+  | "selectedId"
+  | "selectProfile"
+  | "markProfileSeen"
+  | "removeProfile"
+  | "removeProfiles"
+  | "makeDefault"
+  | "duplicateProfile"
+  | "test"
+  | "cancelPing"
+  | "refreshSubscription"
+  | "removeSubscription"
+  | "addSubscription"
+  | "renameSubscription"
+  | "updateSubscriptionPolicy"
+  | "updateSubscriptionSource"
+>;
 type VpnSettingsContextValue = Pick<VpnContextValue, "settings">;
 
 const VpnContext = createContext<VpnContextValue | null>(null);
@@ -231,6 +252,7 @@ const VpnConnectionStateContext = createContext<VpnConnectionStateValue | null>(
   null,
 );
 const VpnDnaContext = createContext<VpnDnaContextValue | null>(null);
+const VpnServersContext = createContext<VpnServersContextValue | null>(null);
 const VpnSettingsContext = createContext<VpnSettingsContextValue | null>(null);
 const CONNECTION_ORIGIN_STORAGE_KEY = "baryovpn.connection-origin.v1";
 const SMART_PAUSE_STORAGE_KEY = "baryovpn.smart-pause.v1";
@@ -1571,6 +1593,13 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
         profile.id,
       );
       if (route === "blocked") {
+        if (
+          statusRef.current.state === "connected" &&
+          selectedIdRef.current !== profile.id
+        )
+          throw new Error(
+            "This profile cannot be probed while another profile owns the active VPN session. The native Xray runtime is single-instance, so the active tunnel was preserved instead of being interrupted.",
+          );
         throw new Error(
           "The VPN is changing state. Wait for it to finish, then test the server again.",
         );
@@ -2778,6 +2807,48 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
     () => ({ settings }),
     [settings],
   );
+  const serversValue = useMemo<VpnServersContextValue>(
+    () => ({
+      profiles,
+      subscriptions,
+      refreshingSubscriptionId,
+      selectedId,
+      selectProfile,
+      markProfileSeen: markSeen,
+      removeProfile,
+      removeProfiles,
+      makeDefault,
+      duplicateProfile,
+      test,
+      cancelPing,
+      refreshSubscription,
+      removeSubscription,
+      addSubscription,
+      renameSubscription: renameSubscriptionSource,
+      updateSubscriptionPolicy: updateSubscriptionPolicyAction,
+      updateSubscriptionSource,
+    }),
+    [
+      addSubscription,
+      cancelPing,
+      duplicateProfile,
+      makeDefault,
+      markSeen,
+      profiles,
+      refreshingSubscriptionId,
+      refreshSubscription,
+      removeProfile,
+      removeProfiles,
+      removeSubscription,
+      renameSubscriptionSource,
+      selectProfile,
+      selectedId,
+      subscriptions,
+      test,
+      updateSubscriptionPolicyAction,
+      updateSubscriptionSource,
+    ],
+  );
   const dnaValue = useMemo<VpnDnaContextValue>(
     () => ({ profiles, selectedId, settings, activateDna, connectViaDna }),
     [activateDna, connectViaDna, profiles, selectedId, settings],
@@ -2806,11 +2877,13 @@ export function VpnProvider({ children }: { children: React.ReactNode }) {
     <VpnContext.Provider value={value}>
       <VpnRuntimeContext.Provider value={runtimeValue}>
         <VpnConnectionStateContext.Provider value={connectionStateValue}>
-          <VpnSettingsContext.Provider value={settingsValue}>
-            <VpnDnaContext.Provider value={dnaValue}>
-              {children}
-            </VpnDnaContext.Provider>
-          </VpnSettingsContext.Provider>
+          <VpnServersContext.Provider value={serversValue}>
+            <VpnSettingsContext.Provider value={settingsValue}>
+              <VpnDnaContext.Provider value={dnaValue}>
+                {children}
+              </VpnDnaContext.Provider>
+            </VpnSettingsContext.Provider>
+          </VpnServersContext.Provider>
         </VpnConnectionStateContext.Provider>
       </VpnRuntimeContext.Provider>
     </VpnContext.Provider>
@@ -2840,6 +2913,13 @@ export function useVpnConnectionState() {
   const context = useContext(VpnConnectionStateContext);
   if (!context)
     throw new Error("useVpnConnectionState must be used inside VpnProvider.");
+  return context;
+}
+
+export function useVpnServers() {
+  const context = useContext(VpnServersContext);
+  if (!context)
+    throw new Error("useVpnServers must be used inside VpnProvider.");
   return context;
 }
 
