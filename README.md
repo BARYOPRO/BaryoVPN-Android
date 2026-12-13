@@ -1,52 +1,44 @@
-# BaryoVPN برای اندروید
+<div align="center">
 
-نسخه‌ی Release کم‌حجم BaryoVPN برای گوشی‌های اندرویدی ARM64.
+# BaryoVPN
 
-**[دانلود APK نسخه‌ی 3.0.0](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.0.0/BaryoVPN-3.0.0-arm64-v8a-release.apk)**
+### Your connections. One place to manage them.
 
-[صفحه‌ی انتشار](https://github.com/BARYOPRO/BaryoVPN-Android/releases/tag/v3.0.0) · [دانلود SHA256SUMS.txt](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.0.0/SHA256SUMS.txt)
+BaryoVPN for Android lets you save your connection profiles, choose one, and connect from a single app.
 
-## مشخصات نسخه
+**[Download for newer Android phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.0.0/BaryoVPN-3.0.0-arm64-v8a-release.apk)** · **[View the latest release](https://github.com/BARYOPRO/BaryoVPN-Android/releases/latest)**
 
-| مورد | مقدار |
-|---|---|
-| نسخه | `3.0.0` |
-| شماره ساخت | `431` |
-| نوع خروجی | `Release` |
-| معماری | `arm64-v8a` |
-| حداقل اندروید | Android 7.0، API 24 |
-| حجم فایل | 65,194,575 بایت؛ حدود 65.19 MB یا 62.17 MiB |
-| شناسه برنامه | `com.app.baryovpnandroid` |
-| امضا | کلید Release پروژه؛ امضای APK v2 تأیید شده |
+Version **3.0.0** · Android **7.0 or later**
 
-برای کاهش حجم، فقط کتابخانه‌های ARM64 در این فایل قرار دارند. کوچک‌سازی کد با R8 و حذف منابع بلااستفاده فعال است. این APK روی دستگاه‌های ۳۲بیتی، x86 و x86_64 قابل نصب نیست.
+</div>
 
-## نصب
+---
 
-APK را از لینک بالا دانلود و باز کنید. در صورت درخواست اندروید، اجازه‌ی نصب برنامه از همان مرورگر یا برنامه‌ی مدیریت فایل را فعال کنید. برای شروع اتصال VPN، درخواست مجوز VPN اندروید را تأیید کنید.
+## Why we released this update
 
-این نسخه با نسخه‌ی Debug امضای متفاوتی دارد. همچنین شماره ساخت آن `431` است؛ اندروید ممکن است نصب آن روی نسخه‌ای با شماره ساخت بالاتر را نپذیرد. اگر نصب به همین دلیل رد شد، ابتدا از تنظیمات و کانفیگ‌های خود پشتیبان بگیرید؛ حذف برنامه‌ی قبلی می‌تواند اطلاعات محلی آن را پاک کند.
+We wanted to make downloading BaryoVPN simpler and reduce unnecessary download size. The current download is tailored to most newer Android phones instead of including files intended for other device types.
 
-## بررسی فایل
+We also redesigned this page to make the download, installation steps, and update information easier to find. Additional downloads for other device types and a Universal option are being prepared.
 
-SHA-256 فایل `BaryoVPN-3.0.0-arm64-v8a-release.apk`:
+## What you can do with BaryoVPN
 
-```text
-86117a8084ed08d9043c9ddd8afa859efd6032a9ad6bcb30c81b12ec4c268ffe
-```
+- Add connection profiles from a link, file, or QR code.
+- Keep your saved connections organized in one place.
+- Choose a profile, connect, and disconnect from the app.
+- Check whether your connection is active.
 
-در Linux یا macOS، فایل APK و `SHA256SUMS.txt` را در یک پوشه قرار دهید و اجرا کنید:
+You need your own valid connection details. This download does not include a free VPN server.
 
-```sh
-sha256sum -c SHA256SUMS.txt
-```
+## Download and install
 
-اثر انگشت SHA-256 گواهی امضای Release:
+The current package is for most newer Android phones. Download it using the button above, open the file on your phone, and follow Android's installation instructions. If asked, allow installation from the app you used to download the file.
 
-```text
-e40e3f3341d6e196aef497a4049a085f9adc5930489de3b37007d4d6e602d947
-```
+Open BaryoVPN, add your connection details, and choose Connect. Android will ask you to approve the VPN connection.
 
-## محتوای این مخزن
+### Updating an existing installation
 
-این مخزن از نو ساخته شده و محل انتشار APK است. سورس خصوصی، کلیدهای امضا و رمزها در آن قرار ندارند. انتشارهای قبلی و لینک‌های دانلود آن‌ها حذف شده‌اند.
+If Android refuses to replace a previous installation, save your profiles and settings before removing the old app. Uninstalling can erase locally saved information.
+
+## Downloads only
+
+This repository contains the download page and app releases. Source code, signing keys, passwords, and private project files are not published here.
