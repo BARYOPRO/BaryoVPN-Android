@@ -6,11 +6,11 @@
 
 Save your connection profiles, choose one, and connect from a single Android app.
 
-**[Download for newer Android phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.0.1/BaryoVPN-3.0.1-arm64-v8a-release.apk)** · **[Not sure? Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.0.1/BaryoVPN-3.0.1-universal-release.apk)**
+**[Download for newer Android phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.1.0/BaryoVPN-3.1.0-arm64-v8a-release.apk)** · **[Not sure? Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.1.0/BaryoVPN-3.1.0-universal-release.apk)**
 
-Version **3.0.1** · Android **7.0 or later** · **Five download options**
+Version **3.1.0** · Android **7.0 or later** · **Five download options**
 
-[Release notes](https://github.com/BARYOPRO/BaryoVPN-Android/releases/tag/v3.0.1)
+[Release notes](https://github.com/BARYOPRO/BaryoVPN-Android/releases/tag/v3.1.0)
 
 </div>
 
@@ -22,27 +22,27 @@ Start with the newer-phone option if you have a recent Android phone. If you do 
 
 | Your device | Download |
 |:---|:---|
-| **Most newer Android phones** | [Download for newer phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.0.1/BaryoVPN-3.0.1-arm64-v8a-release.apk) |
-| **Older 32-bit Android devices** | [Download for older devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.0.1/BaryoVPN-3.0.1-armeabi-v7a-release.apk) |
-| **32-bit Intel Android devices** | [Download for 32-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.0.1/BaryoVPN-3.0.1-x86-release.apk) |
-| **64-bit Intel Android devices** | [Download for 64-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.0.1/BaryoVPN-3.0.1-x86_64-release.apk) |
-| **Universal — choose this if unsure** | [Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.0.1/BaryoVPN-3.0.1-universal-release.apk) |
+| **Most newer Android phones** | [Download for newer phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.1.0/BaryoVPN-3.1.0-arm64-v8a-release.apk) |
+| **Older 32-bit Android devices** | [Download for older devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.1.0/BaryoVPN-3.1.0-armeabi-v7a-release.apk) |
+| **32-bit Intel Android devices** | [Download for 32-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.1.0/BaryoVPN-3.1.0-x86-release.apk) |
+| **64-bit Intel Android devices** | [Download for 64-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.1.0/BaryoVPN-3.1.0-x86_64-release.apk) |
+| **Universal — choose this if unsure** | [Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.1.0/BaryoVPN-3.1.0-universal-release.apk) |
 
 Device-specific downloads are smaller because they only include what that device type needs. Universal combines all four device types in one larger download. Install only one version.
 
 ## Why we released this update
 
-Version 3.0.1 focuses on making everyday use feel quicker and more dependable. Common background work now avoids unnecessary repeats, so the app can stay responsive while you browse profiles, check connection status, and use your connection.
+Version 3.1.0 brings a new way to manage your server and configuration library. The page was redesigned around the tasks people use most: finding a configuration, understanding its status, testing it, and choosing it quickly.
 
 The update keeps the app's existing connection, import, subscription, backup, QR, hotspot, proxy, and profile features. Nothing was removed.
 
 ### What changed
 
-- **Faster everyday use:** less repeated work during normal app use.
-- **Smoother connection status:** status updates remain responsive without needless screen refreshes.
-- **Better background behavior:** the app avoids wasting work when it is not on screen.
+- **A new configuration workspace:** sources, subscriptions, and saved configurations are easier to understand at a glance.
+- **Quick search:** find a configuration by name, host, protocol, or description without scrolling through the whole list.
+- **Clearer actions:** testing, refreshing, selecting, and managing configurations are grouped where you need them.
+- **Faster large lists:** search and list updates are handled efficiently to keep the page responsive.
 - **Five download choices:** choose a smaller device-specific file or Universal if you are unsure.
-- **Clearer download page:** direct links and simple installation guidance stay in one place.
 
 ## What you can do with BaryoVPN
 
