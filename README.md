@@ -6,11 +6,11 @@
 
 Save your connection profiles, choose one, and connect from a single Android app.
 
-**[Download for newer Android phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.2.0/BaryoVPN-3.2.0-arm64-v8a-release.apk)** · **[Not sure? Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.2.0/BaryoVPN-3.2.0-universal-release.apk)**
+**[Download for newer Android phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.0/BaryoVPN-3.3.0-arm64-v8a-release.apk)** · **[Not sure? Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.0/BaryoVPN-3.3.0-universal-release.apk)**
 
-Version **3.2.0** · Android **7.0 or later** · **Five download options**
+Version **3.3.0** · Android **7.0 or later** · **Five download options**
 
-[Release notes](https://github.com/BARYOPRO/BaryoVPN-Android/releases/tag/v3.2.0)
+[Release notes](https://github.com/BARYOPRO/BaryoVPN-Android/releases/tag/v3.3.0)
 
 </div>
 
@@ -22,24 +22,26 @@ Start with the newer-phone option if you have a recent Android phone. If you do 
 
 | Your device | Download |
 |:---|:---|
-| **Most newer Android phones** | [Download for newer phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.2.0/BaryoVPN-3.2.0-arm64-v8a-release.apk) |
-| **Older 32-bit Android devices** | [Download for older devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.2.0/BaryoVPN-3.2.0-armeabi-v7a-release.apk) |
-| **32-bit Intel Android devices** | [Download for 32-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.2.0/BaryoVPN-3.2.0-x86-release.apk) |
-| **64-bit Intel Android devices** | [Download for 64-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.2.0/BaryoVPN-3.2.0-x86_64-release.apk) |
-| **Universal — choose this if unsure** | [Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.2.0/BaryoVPN-3.2.0-universal-release.apk) |
+| **Most newer Android phones** | [Download for newer phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.0/BaryoVPN-3.3.0-arm64-v8a-release.apk) |
+| **Older 32-bit Android devices** | [Download for older devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.0/BaryoVPN-3.3.0-armeabi-v7a-release.apk) |
+| **32-bit Intel Android devices** | [Download for 32-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.0/BaryoVPN-3.3.0-x86-release.apk) |
+| **64-bit Intel Android devices** | [Download for 64-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.0/BaryoVPN-3.3.0-x86_64-release.apk) |
+| **Universal — choose this if unsure** | [Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.0/BaryoVPN-3.3.0-universal-release.apk) |
 
 Device-specific downloads are smaller because they only include what that device type needs. Universal combines all four device types in one larger download. Install only one version.
 
 ## Why we released this update
 
-Version 3.2.0 makes the server library easier to understand by separating manual configurations from subscription sources. Manual servers now have their own tab, while subscriptions have a dedicated tab with each source and its profiles grouped together.
+Version 3.3.0 makes the server library easier to understand by separating manual configurations from subscription sources. Manual servers now have their own tab, while subscriptions have a dedicated tab with each source and its profiles grouped together.
 
 The update keeps the app's existing connection, import, subscription, backup, QR, hotspot, proxy, share, test, refresh, and profile features. Nothing was removed.
 
 ### What changed
 
+- **A new Servers workspace:** the page now has a clearer hierarchy, compact metrics, better source navigation, and a more focused profile list.
 - **Separate Manual and Subscriptions tabs:** switch between individual configurations and subscription-managed profiles without mixing them.
 - **Grouped subscription sources:** each subscription is shown as its own source, with its imported configurations displayed below it.
+- **Professional profile cards:** status, latency, protocol, changes, protection, testing, and actions are easier to scan.
 - **Clear empty states:** each tab explains what it needs and links directly to the right add flow.
 - **Redesigned add flows:** manual import and subscription setup keep their own focused paths for links, files, QR codes, naming, refresh, policy, and schedule controls.
 - **Preserved navigation:** existing profile selection and connection links continue to open the correct source and tab.
