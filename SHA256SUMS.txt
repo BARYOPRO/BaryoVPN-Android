@@ -1,1 +1,5 @@
 86117a8084ed08d9043c9ddd8afa859efd6032a9ad6bcb30c81b12ec4c268ffe  BaryoVPN-3.0.0-arm64-v8a-release.apk
+384d27bbbea611376c1f71fac457fb48bacb2112c51ceb45cd1238298b71a841  BaryoVPN-3.0.0-armeabi-v7a-release.apk
+0769c01a2626dd59326b0832826ad528f2f2a30d921962beb57ce173a3b00835  BaryoVPN-3.0.0-universal-release.apk
+1845efdb62030d05af0c4163d4bc43ca76552d15e81e73c0a1ac2ff452cf67d4  BaryoVPN-3.0.0-x86-release.apk
+8448f2b3b3f7d76a3c8cae333036714e7918b07de108cdae4e026eba2b4424e2  BaryoVPN-3.0.0-x86_64-release.apk
