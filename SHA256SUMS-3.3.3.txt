@@ -1,0 +1,5 @@
+1a1ae1a99ba47a1d505e8fb9a557fc3ba4bc6497d3379b1a9d55fffa4550748c  /home/ubuntu/work/BaryoVPN-3.0.0/release-five-devices/BaryoVPN-3.3.3-arm64-v8a-release.apk
+563732ebc5fe0d292ec22994a719157e21fbebb61011184c6324ac24e3c4b8f6  /home/ubuntu/work/BaryoVPN-3.0.0/release-five-devices/BaryoVPN-3.3.3-x86-release.apk
+6f4b4796ef09b8a75c4e146cb8c6f35d3816201d0acf67aea111526087679896  /home/ubuntu/work/BaryoVPN-3.0.0/release-five-devices/BaryoVPN-3.3.3-universal-release.apk
+767e6f66cb51849844566e96ac7088f5d0c3561c4ecf9ad453090040ec068bae  /home/ubuntu/work/BaryoVPN-3.0.0/release-five-devices/BaryoVPN-3.3.3-armeabi-v7a-release.apk
+b598fe4d895058008f2b748a84213be63dccffbeba397c00295363577eeffcb3  /home/ubuntu/work/BaryoVPN-3.0.0/release-five-devices/BaryoVPN-3.3.3-x86_64-release.apk
