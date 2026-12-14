@@ -6,11 +6,11 @@
 
 Save your connection profiles, choose one, and connect from a single Android app.
 
-**[Download for newer Android phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-arm64-v8a-release.apk)** · **[Not sure? Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-universal-release.apk)**
+**[Download for newer Android phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.5/BaryoVPN-3.3.5-arm64-v8a-release.apk)** · **[Not sure? Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.5/BaryoVPN-3.3.5-universal-release.apk)**
 
-Version **3.3.4** · Android **7.0 or later** · **Five download options**
+Version **3.3.5** · Android **7.0 or later** · **Five download options**
 
-[Release notes](https://github.com/BARYOPRO/BaryoVPN-Android/releases/tag/v3.3.4)
+[Release notes](https://github.com/BARYOPRO/BaryoVPN-Android/releases/tag/v3.3.5)
 
 </div>
 
@@ -22,35 +22,29 @@ Start with the newer-phone option if you have a recent Android phone. If you do 
 
 | Your device | Download |
 |:---|:---|
-| **Most newer Android phones** | [Download for newer phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-arm64-v8a-release.apk) |
-| **Older 32-bit Android devices** | [Download for older devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-armeabi-v7a-release.apk) |
-| **32-bit Intel Android devices** | [Download for 32-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-x86-release.apk) |
-| **64-bit Intel Android devices** | [Download for 64-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-x86_64-release.apk) |
-| **Universal — choose this if unsure** | [Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-universal-release.apk) |
+| **Most newer Android phones** | [Download for newer phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.5/BaryoVPN-3.3.5-arm64-v8a-release.apk) |
+| **Older 32-bit Android devices** | [Download for older devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.5/BaryoVPN-3.3.5-armeabi-v7a-release.apk) |
+| **32-bit Intel Android devices** | [Download for 32-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.5/BaryoVPN-3.3.5-x86-release.apk) |
+| **64-bit Intel Android devices** | [Download for 64-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.5/BaryoVPN-3.3.5-x86_64-release.apk) |
+| **Universal — choose this if unsure** | [Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.5/BaryoVPN-3.3.5-universal-release.apk) |
 
 Device-specific downloads are smaller because they only include what that device type needs. Universal combines all four device types in one larger download. Install only one version.
 
 ## Why we released this update
 
-Version 3.3.4 makes server testing more trustworthy. A profile is marked reachable only when the selected connection reaches the configured check URL and receives the expected HTTP response.
+Version 3.3.5 makes BaryoVPN feel faster and steadier while keeping the existing app experience intact. Screens repeat less work, server search responds more efficiently, off-screen list rows use less memory, and native status reads put less pressure on the app bridge.
 
-Unreachable profiles no longer keep an old latency number. They are shown as unavailable with a clear red status, while responsive profiles use green for low latency and orange for higher latency.
-
-Version 3.3.1 makes the server library easier to understand by separating manual configurations from subscription sources. Manual servers now have their own tab, while subscriptions have a dedicated tab with each source and its profiles grouped together.
+Ping remains truthful: a profile is reachable only when its configured check URL returns its configured response. A successful but slow connection is shown in orange, while red is reserved for a real failure.
 
 The update keeps the app's existing connection, import, subscription, backup, QR, hotspot, proxy, share, test, refresh, and profile features. Nothing was removed.
 
 ### What changed
 
-- **A new Servers workspace:** the page now has a clearer hierarchy, compact metrics, better source navigation, and a more focused profile list.
-- **Clearer dialogs and cards:** ping results can be read without cramped text, confirmation buttons use the available width, and protocol names remain visible.
-- **Separate Manual and Subscriptions tabs:** switch between individual configurations and subscription-managed profiles without mixing them.
-- **Grouped subscription sources:** each subscription is shown as its own source, with its imported configurations displayed below it.
-- **Professional profile cards:** status, latency, protocol, changes, protection, testing, and actions are easier to scan.
-- **Clear empty states:** each tab explains what it needs and links directly to the right add flow.
-- **Redesigned add flows:** manual import and subscription setup keep their own focused paths for links, files, QR codes, naming, refresh, policy, and schedule controls.
-- **Preserved navigation:** existing profile selection and connection links continue to open the correct source and tab.
-- **Five download choices:** choose a smaller device-specific file or Universal if you are unsure.
+- **Faster server workspace:** repeated search and list work is reduced without changing the server organization or actions.
+- **Smoother status updates:** connected status refreshes are less aggressive while connection transitions remain responsive.
+- **Lower memory pressure:** off-screen rows are clipped and native metrics responses are bounded safely.
+- **Clearer Ping meaning:** configured endpoint and status are used directly, with no misleading unrelated fallback.
+- **Five download choices:** choose a smaller device-specific APK or Universal if you are unsure.
 
 ## What you can do with BaryoVPN
 
