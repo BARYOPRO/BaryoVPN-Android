@@ -6,11 +6,11 @@
 
 Save your connection profiles, choose one, and connect from a single Android app.
 
-**[Download for newer Android phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.3/BaryoVPN-3.3.3-arm64-v8a-release.apk)** · **[Not sure? Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.3/BaryoVPN-3.3.3-universal-release.apk)**
+**[Download for newer Android phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-arm64-v8a-release.apk)** · **[Not sure? Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-universal-release.apk)**
 
-Version **3.3.3** · Android **7.0 or later** · **Five download options**
+Version **3.3.4** · Android **7.0 or later** · **Five download options**
 
-[Release notes](https://github.com/BARYOPRO/BaryoVPN-Android/releases/tag/v3.3.3)
+[Release notes](https://github.com/BARYOPRO/BaryoVPN-Android/releases/tag/v3.3.4)
 
 </div>
 
@@ -22,17 +22,17 @@ Start with the newer-phone option if you have a recent Android phone. If you do 
 
 | Your device | Download |
 |:---|:---|
-| **Most newer Android phones** | [Download for newer phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.3/BaryoVPN-3.3.3-arm64-v8a-release.apk) |
-| **Older 32-bit Android devices** | [Download for older devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.3/BaryoVPN-3.3.3-armeabi-v7a-release.apk) |
-| **32-bit Intel Android devices** | [Download for 32-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.3/BaryoVPN-3.3.3-x86-release.apk) |
-| **64-bit Intel Android devices** | [Download for 64-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.3/BaryoVPN-3.3.3-x86_64-release.apk) |
-| **Universal — choose this if unsure** | [Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.3/BaryoVPN-3.3.3-universal-release.apk) |
+| **Most newer Android phones** | [Download for newer phones](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-arm64-v8a-release.apk) |
+| **Older 32-bit Android devices** | [Download for older devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-armeabi-v7a-release.apk) |
+| **32-bit Intel Android devices** | [Download for 32-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-x86-release.apk) |
+| **64-bit Intel Android devices** | [Download for 64-bit Intel devices](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-x86_64-release.apk) |
+| **Universal — choose this if unsure** | [Download Universal](https://github.com/BARYOPRO/BaryoVPN-Android/releases/download/v3.3.4/BaryoVPN-3.3.4-universal-release.apk) |
 
 Device-specific downloads are smaller because they only include what that device type needs. Universal combines all four device types in one larger download. Install only one version.
 
 ## Why we released this update
 
-Version 3.3.3 makes server testing more trustworthy. A profile is marked reachable only when the selected connection reaches the configured check URL and receives the expected HTTP response.
+Version 3.3.4 makes server testing more trustworthy. A profile is marked reachable only when the selected connection reaches the configured check URL and receives the expected HTTP response.
 
 Unreachable profiles no longer keep an old latency number. They are shown as unavailable with a clear red status, while responsive profiles use green for low latency and orange for higher latency.
 
